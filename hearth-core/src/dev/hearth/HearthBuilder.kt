@@ -17,6 +17,12 @@ public class HearthBuilder internal constructor() {
     /** Long-lived access token. Required unless a custom [transport] is set. */
     public var token: String = ""
 
+    /** @see HearthConfig.websocketPath */
+    public var websocketPath: String = "/api/websocket"
+
+    /** @see HearthConfig.insecureTls */
+    public var insecureTls: Boolean = false
+
     /** Time source used by schedules. */
     public var clock: Clock = Clock.System
 
@@ -49,7 +55,7 @@ public class HearthBuilder internal constructor() {
             "A Home Assistant long-lived access token is required"
         }
         return Hearth(
-            config = HearthConfig(url, token),
+            config = HearthConfig(url, token, websocketPath, insecureTls),
             apps = apps.toList(),
             customTransport = transport,
             dispatcher = dispatcher,

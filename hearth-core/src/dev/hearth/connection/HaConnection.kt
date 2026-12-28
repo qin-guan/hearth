@@ -72,7 +72,10 @@ internal class HaConnection(
 
     private val job = SupervisorJob(parentScope.coroutineContext[Job])
     private val scope = CoroutineScope(parentScope.coroutineContext + job)
-    private val client = HttpClient(CIO) { install(WebSockets) }
+    private val client = HttpClient(CIO) {
+        install(WebSockets)
+        applyTls(config)
+    }
     private val started = AtomicBoolean()
 
     /** Completes with the reason once the connection has given up for good. */

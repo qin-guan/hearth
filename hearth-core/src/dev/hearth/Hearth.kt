@@ -1,5 +1,6 @@
 package dev.hearth
 
+import dev.hearth.api.HaRestClient
 import dev.hearth.app.AppDefinition
 import dev.hearth.app.AppSupervisor
 import dev.hearth.app.toggleEntityId
@@ -8,6 +9,7 @@ import dev.hearth.json.EmptyJsonObject
 import dev.hearth.json.HaJson
 import dev.hearth.protocol.HaAuthenticationException
 import dev.hearth.protocol.Target
+import dev.hearth.registry.HaRegistry
 import dev.hearth.state.StateStore
 import dev.hearth.transport.HaTransport
 import dev.hearth.trigger.triggerPayload
@@ -54,6 +56,12 @@ public class Hearth internal constructor(
     /** Live mirror of every entity state. */
     public val states: StateStore = StateStore(connection)
 
+    /** Areas, floors, labels, devices and entity registrations. */
+    public val registry: HaRegistry = HaRegistry(connection)
+
+    /** Home Assistant's REST API. */
+    public val rest: HaRestClient = HaRestClient(config)
+
     /**
      * Connects, waits for the first state sync, and starts every registered app.
      *
@@ -66,6 +74,7 @@ public class Hearth internal constructor(
             states.start(rootScope)
             connection.connect()
             states.awaitReady()
+            registry.start(rootScope)
         } catch (e: Throwable) {
             stop()
             throw e
@@ -93,6 +102,7 @@ public class Hearth internal constructor(
     public suspend fun stop(): Unit = withContext(NonCancellable) {
         appScope.coroutineContext.job.cancelAndJoin()
         connection.close()
+        rest.close()
         rootScope.coroutineContext.job.cancelAndJoin()
     }
 
