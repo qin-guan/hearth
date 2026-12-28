@@ -1,0 +1,19 @@
+# Build output and Kotlin Toolchain caches
+build/
+.kotlin/
+.gradle/
+
+# Credentials and keys
+creds.properties
+local.properties
+*.gpg
+*.asc
+
+# IDE
+.idea/*
+!.idea/.gitignore
+!.idea/codeStyles/
+*.iml
+.fleet/
+.vscode/
+.DS_Store

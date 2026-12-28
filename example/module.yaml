@@ -1,0 +1,14 @@
+product: jvm/app
+
+description: Sample Hearth automations.
+
+apply:
+  - //templates/common.module-template.yaml
+
+dependencies:
+  - //hearth-core
+  - $libs.slf4j.simple
+
+settings:
+  jvm:
+    mainClass: example.MainKt

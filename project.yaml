@@ -1,0 +1,4 @@
+modules:
+  - example
+  - hearth-codegen
+  - hearth-core
