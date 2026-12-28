@@ -28,6 +28,9 @@ class FakeHaTransport : HaTransport {
     /** The `result` of every `call_service`. */
     var serviceResult: JsonElement = JsonNull
 
+    /** How many of the next service calls fail. */
+    var failingServiceCalls = 0
+
     /** When set, `get_states` waits for it before answering. */
     var statesGate: CompletableDeferred<Unit>? = null
 
@@ -38,6 +41,11 @@ class FakeHaTransport : HaTransport {
     private val subscriptions = mutableListOf<Subscription>()
 
     val subscriptionCount: Int get() = subscriptions.size
+
+    private val subscriptionPayloads = mutableListOf<Pair<String, JsonObject>>()
+
+    /** The payload of the latest subscription of [type]. */
+    fun subscriptionPayload(type: String): JsonObject = subscriptionPayloads.last { it.first == type }.second
 
     fun subscriptionCount(type: String): Int = subscriptions.count { it.type == type }
 
@@ -59,6 +67,10 @@ class FakeHaTransport : HaTransport {
             }
 
             "call_service" -> {
+                if (failingServiceCalls > 0) {
+                    failingServiceCalls--
+                    throw HaCommandException("home_assistant_error", "Failed")
+                }
                 applyToggle(payload)
                 serviceResult
             }
@@ -76,6 +88,7 @@ class FakeHaTransport : HaTransport {
     override fun subscribe(type: String, payload: JsonObject): Flow<JsonObject> = flow {
         val entry = Subscription(type, payload)
         subscriptions += entry
+        subscriptionPayloads += type to payload
         try {
             for (event in entry.events) emit(event)
         } finally {

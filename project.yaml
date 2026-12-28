@@ -2,3 +2,4 @@ modules:
   - example
   - hearth-codegen
   - hearth-core
+  - hearth-test

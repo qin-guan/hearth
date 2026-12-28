@@ -1,0 +1,9 @@
+.git
+.idea
+**/build
+**/.kotlin
+**/.gradle
+**/*.properties
+**/*.gpg
+**/*.asc
+**/.env
