@@ -5,8 +5,10 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
+import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.asTypeName
 import kotlinx.serialization.json.JsonObject
@@ -17,6 +19,7 @@ import java.io.File
 private val HEARTH = ClassName("dev.hearth", "Hearth")
 private val ENTITY = ClassName("dev.hearth.entity", "Entity")
 private val JSON_PRIMITIVE = ClassName("kotlinx.serialization.json", "JsonPrimitive")
+private val BUILD_JSON_OBJECT = MemberName("kotlinx.serialization.json", "buildJsonObject")
 
 /**
  * Emits, for the given instance snapshot:
@@ -29,7 +32,7 @@ private val JSON_PRIMITIVE = ClassName("kotlinx.serialization.json", "JsonPrimit
  *
  * This is the HassModel equivalent: your IDE autocompletes *your* house.
  */
-class Generator(
+internal class Generator(
     private val snapshot: InstanceSnapshot,
     private val packageName: String,
 ) {
@@ -103,10 +106,7 @@ class Generator(
         description?.takeIf { it.isNotBlank() }?.let { fn.addKdoc("%L", it) }
 
         val params = mutableListOf<Pair<String, String>>() // kotlinName -> haName
-        for ((fieldName, rawField) in fields) {
-            val field = rawField.jsonObject
-            // 'advanced' grouping wrappers have nested 'fields'; flatten one level.
-            if ("fields" in field) continue
+        for ((fieldName, field) in flattenFields(fields)) {
             val kotlinName = fieldName.toCamelCase()
             val kotlinType = field.selectorToKotlinType()
             fn.addParameter(
@@ -118,10 +118,7 @@ class Generator(
         }
 
         val body = CodeBlock.builder()
-            .beginControlFlow(
-                "val data = %M",
-                com.squareup.kotlinpoet.MemberName("kotlinx.serialization.json", "buildJsonObject"),
-            )
+            .beginControlFlow("val data = %M", BUILD_JSON_OBJECT)
         for ((kotlinName, haName) in params) {
             body.addStatement(
                 "%L?.let { put(%S, %T(it)) }",
@@ -133,6 +130,14 @@ class Generator(
 
         return fn.addCode(body.build()).build()
     }
+
+    /** Service fields, with those nested in collapsible sections such as `advanced_fields` lifted out. */
+    private fun flattenFields(fields: JsonObject): List<Pair<String, JsonObject>> =
+        fields.flatMap { (name, raw) ->
+            val field = raw.jsonObject
+            val nested = field["fields"]?.jsonObject
+            if (nested != null) flattenFields(nested) else listOf(name to field)
+        }.distinctBy { it.first }
 
     /** `light` + ids -> class LightEntities { val kitchenSpots: LightEntity ... }. */
     private fun generateDomainAccessor(
@@ -171,7 +176,7 @@ class Generator(
         return className
     }
 
-    private fun JsonObject.selectorToKotlinType(): com.squareup.kotlinpoet.TypeName {
+    private fun JsonObject.selectorToKotlinType(): TypeName {
         val selector = this["selector"]?.jsonObject ?: return String::class.asTypeName()
         return when {
             "number" in selector -> {

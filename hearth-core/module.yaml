@@ -17,6 +17,9 @@ dependencies:
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
+  - $libs.ktor.server.cio
+  - $libs.ktor.server.websockets
+  - $libs.slf4j.simple
 
 settings:
   kotlin:

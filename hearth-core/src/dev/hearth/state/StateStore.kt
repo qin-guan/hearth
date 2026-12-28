@@ -1,103 +1,196 @@
 package dev.hearth.state
 
-import dev.hearth.connection.HaConnection
+import dev.hearth.json.HaJson
+import dev.hearth.json.asObjectOrNull
+import dev.hearth.json.obj
+import dev.hearth.json.string
 import dev.hearth.protocol.EntityState
+import dev.hearth.protocol.HaException
 import dev.hearth.protocol.StateChange
+import dev.hearth.transport.HaTransport
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A live, in-memory mirror of all entity states.
  *
- * Populated once from `get_states`, then kept fresh from the `state_changed`
- * event stream. Re-synchronised automatically after every reconnect so that
- * changes missed while offline are not silently lost.
+ * Loaded from `get_states`, then kept fresh from `state_changed` events. After every
+ * reconnect the snapshot is reloaded and whatever changed while offline, including
+ * removed entities, is published as ordinary [StateChange]s.
  */
 public class StateStore internal constructor(
-    private val connection: HaConnection,
-    private val scope: CoroutineScope,
+    private val transport: HaTransport,
 ) {
     private val log = LoggerFactory.getLogger(StateStore::class.java)
-    private val json = Json { ignoreUnknownKeys = true }
 
     private val states = ConcurrentHashMap<String, MutableStateFlow<EntityState?>>()
+    private val collectors = ConcurrentHashMap.newKeySet<Collector>()
+    private val ready = CompletableDeferred<Unit>()
 
-    private val _changes = MutableSharedFlow<StateChange>(extraBufferCapacity = 1024)
+    /** Guards updates of [states] and [journal]. */
+    private val lock = Any()
 
-    /** Every state change in the system, in arrival order. */
-    public val changes: SharedFlow<StateChange> = _changes
+    /** Events seen while a snapshot is in flight, which may be newer than the snapshot. */
+    private var journal: MutableList<Pair<String, EntityState?>>? = null
 
-    private val _ready = MutableStateFlow(false)
-
-    /** Suspends until the first full state snapshot has been loaded. */
-    internal suspend fun awaitReady() {
-        _ready.first { it }
+    private class Collector(val entityId: String?) {
+        val changes = Channel<StateChange>(BUFFER_CAPACITY)
     }
 
-    internal suspend fun initialize() {
-        val subscription = connection.subscribe(
-            "subscribe_events",
-            buildJsonObject { put("event_type", "state_changed") },
-        )
-        scope.launch {
-            subscription.events.collect { handleStateChangedEvent(it) }
-        }
-        // Re-sync the full snapshot after every (re)connect.
-        scope.launch {
-            connection.connected.filter { it }.collect { refresh() }
-        }
-    }
+    /**
+     * Every state change, in arrival order. Each collector has its own bounded buffer,
+     * so a slow one loses changes (and logs a warning) without delaying the others.
+     */
+    public val changes: Flow<StateChange> = changesMatching(null)
 
-    private suspend fun refresh() {
-        val result = connection.command("get_states")
-        val entities = result["result"]?.jsonArray ?: return
-        for (element in entities) {
-            val parsed = json.decodeFromJsonElement(EntityState.serializer(), element)
-            update(parsed.entityId, parsed)
-        }
-        log.info("State snapshot loaded: {} entities", entities.size)
-        _ready.value = true
-    }
-
-    private suspend fun handleStateChangedEvent(msg: JsonObject) {
-        val data = msg["event"]?.jsonObject?.get("data")?.jsonObject ?: return
-        val entityId = data["entity_id"]?.jsonPrimitive?.content ?: return
-        val newState = data["new_state"]?.takeIf { it.toString() != "null" }
-            ?.let { json.decodeFromJsonElement(EntityState.serializer(), it) }
-        val oldState = data["old_state"]?.takeIf { it.toString() != "null" }
-            ?.let { json.decodeFromJsonElement(EntityState.serializer(), it) }
-
-        update(entityId, newState)
-        _changes.emit(StateChange(entityId, oldState, newState))
-    }
-
-    private fun update(entityId: String, state: EntityState?) {
-        states.computeIfAbsent(entityId) { MutableStateFlow(null) }.value = state
-    }
+    /** Changes of a single entity. */
+    public fun changes(entityId: String): Flow<StateChange> = changesMatching(entityId)
 
     /** Current state of [entityId], or null if unknown. */
     public fun current(entityId: String): EntityState? = states[entityId]?.value
 
     /** A [StateFlow] view of a single entity, updating live. */
-    public fun stateFlow(entityId: String): StateFlow<EntityState?> =
+    public fun stateFlow(entityId: String): StateFlow<EntityState?> = holder(entityId).asStateFlow()
+
+    /** The ids of all entities that currently exist. */
+    public fun entityIds(): Set<String> = states.filterValues { it.value != null }.keys.toSet()
+
+    internal fun start(scope: CoroutineScope) {
+        val filter = buildJsonObject { put("event_type", "state_changed") }
+        // Undispatched so that the subscription is registered before the transport connects.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                transport.subscribe("subscribe_events", filter).collect(::onStateChanged)
+            } catch (e: HaException) {
+                log.error("Lost the state_changed subscription: {}", e.message)
+            }
+        }
+        scope.launch {
+            transport.connected.collectLatest { connected -> if (connected) resync() }
+        }
+    }
+
+    /** Suspends until the first full snapshot has been loaded. */
+    internal suspend fun awaitReady() {
+        ready.await()
+    }
+
+    private fun changesMatching(entityId: String?): Flow<StateChange> = flow {
+        val collector = Collector(entityId)
+        collectors += collector
+        try {
+            for (change in collector.changes) emit(change)
+        } finally {
+            collectors -= collector
+        }
+    }
+
+    private suspend fun resync() {
+        while (true) {
+            try {
+                synchronized(lock) { journal = mutableListOf() }
+                val snapshot = transport.command("get_states") as? JsonArray
+                    ?: error("get_states did not return a list")
+                applySnapshot(snapshot.mapNotNull(::decode).associateBy { it.entityId })
+                log.info("State snapshot loaded: {} entities", snapshot.size)
+                ready.complete(Unit)
+                return
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                log.warn("Loading states failed: {}; retrying in {}", e.message, RETRY_DELAY)
+                delay(RETRY_DELAY)
+            }
+        }
+    }
+
+    private fun applySnapshot(snapshot: Map<String, EntityState>): Unit = synchronized(lock) {
+        val latest = snapshot.toMutableMap()
+        journal.orEmpty().forEach { (entityId, state) ->
+            when {
+                state == null -> latest.remove(entityId)
+                !state.isOlderThan(latest[entityId]) -> latest[entityId] = state
+            }
+        }
+        journal = null
+
+        val initial = !ready.isCompleted
+        for (entityId in states.keys + latest.keys) {
+            val old = current(entityId)
+            val new = latest[entityId]
+            if (old == new) continue
+            holder(entityId).value = new
+            if (!initial) publish(StateChange(entityId, old, new))
+        }
+    }
+
+    private fun onStateChanged(event: JsonObject) {
+        val data = event.obj("data") ?: return
+        val entityId = data.string("entity_id") ?: return
+        val new = data["new_state"].asObjectOrNull()?.let(::decode)
+        val old = data["old_state"].asObjectOrNull()?.let(::decode)
+
+        synchronized(lock) {
+            journal?.add(entityId to new)
+            val cached = current(entityId)
+            // Skip what a snapshot has already covered.
+            val obsolete = if (new == null) cached == null else new == cached || new.isOlderThan(cached)
+            if (obsolete) return
+            holder(entityId).value = new
+            publish(StateChange(entityId, old, new))
+        }
+    }
+
+    private fun publish(change: StateChange) {
+        collectors.forEach { collector ->
+            if (collector.entityId != null && collector.entityId != change.entityId) return@forEach
+            if (collector.changes.trySend(change).isFailure) {
+                log.warn("Dropping change of {}: a collector is not keeping up", change.entityId)
+            }
+        }
+    }
+
+    private fun holder(entityId: String): MutableStateFlow<EntityState?> =
         states.computeIfAbsent(entityId) { MutableStateFlow(null) }
 
-    /** All known entity ids at this moment. */
-    public fun entityIds(): Set<String> = states.keys.toSet()
+    private fun decode(element: JsonElement): EntityState? = try {
+        HaJson.decodeFromJsonElement(EntityState.serializer(), element)
+    } catch (e: SerializationException) {
+        log.warn("Ignoring unreadable entity state: {}", e.message)
+        null
+    } catch (e: IllegalArgumentException) {
+        log.warn("Ignoring unreadable entity state: {}", e.message)
+        null
+    }
+
+    private fun EntityState.isOlderThan(other: EntityState?): Boolean {
+        val mine = lastUpdated ?: return false
+        val theirs = other?.lastUpdated ?: return false
+        return mine < theirs
+    }
+
+    private companion object {
+        const val BUFFER_CAPACITY = 1024
+        val RETRY_DELAY = 5.seconds
+    }
 }

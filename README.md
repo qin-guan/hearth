@@ -5,6 +5,14 @@ A Kotlin automation framework for Home Assistant — a NetDaemon alternative for
 Write automations as small coroutine-based apps with a Flow-first reactive API, run them anywhere a JVM runs (a Docker container on your NAS, a systemd unit, k8s), and optionally generate strongly-typed accessors for *your* instance's entities and services.
 
 ```kotlin
+import dev.hearth.flow.turnedOn
+import dev.hearth.flow.whenStateIsFor
+import dev.hearth.hearth
+import dev.hearth.protocol.isOff
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlin.time.Duration.Companion.minutes
+
 fun main() = hearth {
     url = "http://homeassistant.local:8123"
     token = System.getenv("HA_TOKEN")
@@ -19,7 +27,7 @@ fun main() = hearth {
             .launchIn(this)
 
         motion.stateChanges()
-            .whenStateIsFor(5.minutes) { it?.state == "off" }
+            .whenStateIsFor(5.minutes) { it.isOff }
             .onEach { lamp.turnOff() }
             .launchIn(this)
     }
@@ -30,25 +38,33 @@ fun main() = hearth {
 
 | Module | Purpose |
 |---|---|
-| `hearth-core` | WebSocket connection, state store, entities, Flow DSL, scheduler, trigger passthrough, app model |
+| `hearth-core` | WebSocket connection, state store, entities, Flow operators, scheduler, trigger passthrough, app model |
 | `hearth-codegen` | CLI that generates typed entity/service accessors from your instance (the HassModel equivalent) |
-| `example` | A runnable sample with three apps |
+| `example` | A runnable sample with four apps |
 
 ## Feature parity with NetDaemon
 
-| NetDaemon | Hearth |
-|---|---|
-| Resilient WS connection, auto-reconnect | ✅ exponential backoff + automatic resubscription + state resync |
-| `StateChanges()` Rx streams | ✅ `Flow<StateChange>` with `turnedOn()`, `toState()`, … |
-| `WhenStateIsFor()` | ✅ `whenStateIsFor(duration) { … }` (via `flatMapLatest`) |
-| Service calls with rich targets | ✅ entities / areas / devices / labels |
-| Scheduler (daily, interval, sun) | ✅ `schedule.daily / interval / atSunrise / atSunset` |
-| HassModel codegen (typed entities + services) | ✅ `hearth-codegen` (REST snapshot → KotlinPoet) |
-| App model with lifecycle | ✅ apps are supervised `CoroutineScope`s |
-| HA add-on packaging | 🚧 roadmap — run as a plain container for now |
-| Persistent app state | 🚧 roadmap |
+✅ available, 🟡 partial, ❌ not yet.
 
-Bonus over NetDaemon: `subscribe_trigger` passthrough (`Triggers.state / numericState / template / time / zone`) lets Home Assistant evaluate any native trigger — including Jinja templates and `for:` durations — server-side, and just stream firings to your app.
+| NetDaemon | Hearth | Notes |
+|---|---|---|
+| WebSocket connection, auto-reconnect | ✅ | backoff, keep-alive pings, resubscription, state resync; a rejected token is fatal |
+| State change streams | ✅ | `Flow<StateChange>` with `turnedOn()`, `toState()`, ... |
+| `WhenStateIsFor` | ✅ | `whenStateIsFor(duration) { ... }`, timed per entity |
+| Events, sending events | 🟡 | `events(type)` yields raw JSON; `fireEvent` |
+| Service calls with targets | 🟡 | entities, areas, devices, labels; no floors, no service responses |
+| Entity state | 🟡 | raw JSON attributes; no typed attributes, context or multi-entity helpers |
+| Entity/device/area registry | ❌ | |
+| Scheduler | 🟡 | `daily`, `interval`, `atSunrise`, `atSunset`; no cron or one-off `runIn`/`runAt` |
+| App model | 🟡 | each app is a supervised `CoroutineScope` with an `input_boolean` switch; no per-app config or discovery |
+| HassModel code generator | 🟡 | typed entity ids and service parameters (number, boolean, text); no typed attributes or services class |
+| MQTT entity manager, TTS queue | ❌ | |
+| Testing support | ❌ | `HaTransport` can be replaced, but no test module is published |
+| HA add-on / Docker image | ❌ | run it as a plain container |
+
+In addition, `onTrigger` (with the `Triggers` builders) lets Home Assistant evaluate any
+native trigger, including Jinja templates and `for:` durations, and stream the firings to
+your app. It requires an admin token.
 
 ## Quick start
 
@@ -84,6 +100,29 @@ The published artifacts work with any of these; see
 [interoperability with Maven/Gradle](https://kotlin-toolchain.org/latest/user-guide/publishing/libraries/#interoperability-with-mavengradle).
 
 3. Write apps inside a `hearth { }` block and call `.run()`.
+
+`run()` blocks until the thread is interrupted, and throws `HaAuthenticationException`
+if Home Assistant rejects the token.
+
+### Apps
+
+Inside `app("name") { }` you have:
+
+- entities: `entity`, `light`, `switch`, `binarySensor`, `sensor`, `climate`
+- actions: `callService`, `fireEvent`, `notify`
+- streams: `events(type)`, `onTrigger(trigger)`, `states.changes`
+- schedules: `schedule.daily / interval / atSunrise / atSunset`
+
+The app is a `CoroutineScope`. Disabling its `input_boolean.hearth_<name>` helper cancels
+everything it started, including schedules and Home Assistant subscriptions.
+
+Streams are cold: `events` and `onTrigger` subscribe when collected and unsubscribe when
+the collector stops. State changes and events are buffered per collector; one that falls
+more than about a thousand items behind loses items (with a warning) instead of stalling
+the others. `whenStateIsFor` reacts to changes it sees, so an entity already in the
+matching state when the app starts does not start a timer.
+
+Schedule times use the JVM's time zone unless you set `timeZone` on the builder.
 
 ### Generating typed accessors for your house
 
@@ -163,28 +202,22 @@ and add these repository secrets:
 
 ## Architecture notes
 
-- **Connection** (`HaConnection`): one reader coroutine dispatches messages by
-  `id`. Commands are request/response via `CompletableDeferred`; subscriptions
-  are stable handles that survive reconnects — on reconnect the original
-  subscribe command is replayed with a fresh id and mapped back to the same
-  `SharedFlow`, so collectors never notice.
-- **StateStore**: full `get_states` snapshot on every (re)connect, then
-  incremental `state_changed` updates. Per-entity `StateFlow`s are cheap and
-  lazily created.
-- **Apps**: each app gets its own supervised scope; one app crashing doesn't
-  take down its siblings. `HearthApp` implements `CoroutineScope`, so
-  `launchIn(this)` "just works".
-- **Scheduler**: solar times come from the `sun.sun` entity, so they follow
-  the location configured in HA — no astronomy math client-side.
+- **Transport** (`HaTransport`): commands and cold subscription flows. The WebSocket
+  implementation has one reader coroutine that never waits for consumers, correlates
+  responses by message id, and replays subscriptions after reconnecting.
+- **StateStore**: `get_states` snapshot on every (re)connect plus `state_changed` events.
+  After a reconnect, differences (including removed entities) are published as changes.
+- **Apps**: each runs under its own supervisor job; an uncaught exception is logged with
+  the app name and leaves other coroutines and apps running.
+- **Scheduler**: sun times come from the `sun.sun` entity, so they follow the location
+  configured in Home Assistant.
 
 ## Roadmap
 
-- Kotlin Toolchain / Gradle plugin wrapping codegen (regenerate on build, like HassModel's `nd-codegen`)
-- Persistent app state (pluggable key-value store)
-- Typed attribute classes per domain in codegen
-- HA add-on packaging + GraalVM native-image profile
-- Entity registry / areas / labels API surface
-- Test harness with a fake HA server
+- Service responses, typed attributes, registries, cron schedules, per-app config
+- MQTT entities and a test harness module
+- Kotlin Toolchain / Gradle plugin wrapping codegen
+- HA add-on packaging
 
 ## Status
 

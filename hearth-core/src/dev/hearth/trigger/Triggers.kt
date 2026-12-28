@@ -1,76 +1,77 @@
 package dev.hearth.trigger
 
+import dev.hearth.json.putIfNotNull
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Duration
 
 /**
- * Builders for Home Assistant's native trigger syntax, used with
- * `Hearth.subscribeTrigger`. Anything expressible as a YAML automation
- * trigger works here — HA evaluates it server-side (debounce, `for:`
- * durations, templates, zones) and only fires matching events at us.
+ * Builders for Home Assistant's native trigger syntax, used with `onTrigger`. Anything
+ * expressible as a YAML automation trigger works; HA evaluates it server-side and only
+ * the firings are sent to Hearth.
  */
 public object Triggers {
 
-    /** `platform: state` trigger, optionally requiring the state be held [heldFor]. */
+    /** `state` trigger, optionally requiring the state to be [heldFor] some time. */
     public fun state(
         entityId: String,
         to: String? = null,
         from: String? = null,
         heldFor: Duration? = null,
-    ): JsonObject = buildJsonObject {
-        put("platform", "state")
+    ): JsonObject = trigger("state") {
         put("entity_id", entityId)
-        to?.let { put("to", it) }
-        from?.let { put("from", it) }
-        heldFor?.let { put("for", buildJsonObject { put("seconds", it.inWholeSeconds) }) }
+        putIfNotNull("to", to)
+        putIfNotNull("from", from)
+        putHeldFor(heldFor)
     }
 
-    /** `platform: numeric_state` trigger. */
+    /** `numeric_state` trigger. */
     public fun numericState(
         entityId: String,
         above: Double? = null,
         below: Double? = null,
         heldFor: Duration? = null,
-    ): JsonObject = buildJsonObject {
-        put("platform", "numeric_state")
+    ): JsonObject = trigger("numeric_state") {
         put("entity_id", entityId)
-        above?.let { put("above", it) }
-        below?.let { put("below", it) }
-        heldFor?.let { put("for", buildJsonObject { put("seconds", it.inWholeSeconds) }) }
+        putIfNotNull("above", above)
+        putIfNotNull("below", below)
+        putHeldFor(heldFor)
     }
 
-    /** `platform: template` trigger — full Jinja2, evaluated by HA. */
-    public fun template(valueTemplate: String): JsonObject = buildJsonObject {
-        put("platform", "template")
+    /** `template` trigger: full Jinja2, evaluated by HA. */
+    public fun template(valueTemplate: String): JsonObject = trigger("template") {
         put("value_template", valueTemplate)
     }
 
-    /** `platform: time` trigger (e.g. "07:30:00"). */
-    public fun time(at: String): JsonObject = buildJsonObject {
-        put("platform", "time")
+    /** `time` trigger, e.g. at `07:30:00`. */
+    public fun time(at: String): JsonObject = trigger("time") {
         put("at", at)
     }
 
-    /** `platform: zone` enter/leave trigger. */
-    public fun zone(entityId: String, zone: String, event: String = "enter"): JsonObject =
-        buildJsonObject {
-            put("platform", "zone")
-            put("entity_id", entityId)
-            put("zone", zone)
-            put("event", event)
-        }
+    /** `zone` enter/leave trigger. */
+    public fun zone(entityId: String, zone: String, event: String = "enter"): JsonObject = trigger("zone") {
+        put("entity_id", entityId)
+        put("zone", zone)
+        put("event", event)
+    }
 
-    /** Combine multiple triggers (fires when any matches). */
+    /** Combines triggers, firing when any of them matches. */
     public fun anyOf(vararg triggers: JsonObject): JsonArray = JsonArray(triggers.toList())
+
+    private fun trigger(platform: String, fields: JsonObjectBuilder.() -> Unit): JsonObject = buildJsonObject {
+        put("platform", platform)
+        fields()
+    }
+
+    private fun JsonObjectBuilder.putHeldFor(duration: Duration?) {
+        if (duration != null) putJsonObject("for") { put("seconds", duration.inWholeSeconds) }
+    }
 }
 
-internal fun JsonObject.asTriggerPayload(): JsonObject = buildJsonObject {
-    put("trigger", this@asTriggerPayload)
-}
-
-internal fun JsonArray.asTriggerPayload(): JsonObject = buildJsonObject {
-    put("trigger", this@asTriggerPayload)
-}
+/** The payload of a `subscribe_trigger` command. */
+internal fun triggerPayload(trigger: JsonElement): JsonObject = buildJsonObject { put("trigger", trigger) }
