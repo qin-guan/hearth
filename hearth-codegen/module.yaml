@@ -1,0 +1,25 @@
+product: jvm/app
+
+description: CLI that generates typed Home Assistant entity and service accessors for Hearth.
+
+apply:
+  - //templates/common.module-template.yaml
+
+dependencies:
+  - $libs.kotlinpoet
+  - $libs.kotlinx.coroutines.core
+  - $kotlin.serialization.json
+  - $libs.ktor.client.core
+  - $libs.ktor.client.cio
+  - $libs.slf4j.simple
+
+test-dependencies:
+  - //hearth-core
+  - //hearth-test
+  - $libs.kotlinx.coroutines.test
+
+settings:
+  jvm:
+    mainClass: dev.hearth.codegen.MainKt
+  kotlin:
+    serialization: enabled

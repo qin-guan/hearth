@@ -1,0 +1,21 @@
+product: jvm/lib
+
+description: In-memory Home Assistant and virtual-time harness for testing Hearth automations.
+
+apply:
+  - //templates/common.module-template.yaml
+  - //templates/publishing.module-template.yaml
+
+dependencies:
+  - //hearth-core: exported
+  - $libs.kotlinx.coroutines.test: exported
+
+test-dependencies:
+  - $libs.slf4j.simple
+
+settings:
+  kotlin:
+    explicitApi: strict
+    serialization: enabled
+  publishing:
+    artifactId: hearth-test

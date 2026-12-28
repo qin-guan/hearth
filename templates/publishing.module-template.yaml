@@ -1,0 +1,24 @@
+# Shared publication settings. Apply to every module that is published.
+repositories:
+  - url: mavenLocal
+    resolve: false
+    publish: true
+
+settings:
+  publishing:
+    enabled: true
+    group: io.github.qin-guan
+    version: 0.1.0
+    mavenCentral: enabled
+    signArtifacts: true
+    publishSources: true
+    pom:
+      url: https://github.com/qin-guan/hearth
+      scm: https://github.com/qin-guan/hearth.git
+      developers:
+        - id: qin-guan
+          name: Qin Guan
+          url: https://github.com/qin-guan
+      licenses:
+        - name: MIT
+          url: https://opensource.org/license/mit

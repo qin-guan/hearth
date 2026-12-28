@@ -1,0 +1,12 @@
+# Home Assistant add-on ("app") definition. See Dockerfile for how to provide app.jar.
+name: Hearth automations
+version: "0.1.0"
+slug: hearth
+description: Home automations written in Kotlin with Hearth
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+# Grants access to Home Assistant through the Supervisor proxy, using SUPERVISOR_TOKEN.
+homeassistant_api: true

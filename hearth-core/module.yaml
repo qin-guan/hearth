@@ -1,0 +1,30 @@
+product: jvm/lib
+
+description: Kotlin coroutine and Flow based automation framework for Home Assistant.
+
+apply:
+  - //templates/common.module-template.yaml
+  - //templates/publishing.module-template.yaml
+
+dependencies:
+  - $libs.kotlin.stdlib: exported
+  - $libs.kotlinx.coroutines.core: exported
+  - $kotlin.serialization.json: exported
+  - $libs.ktor.client.core
+  - $libs.ktor.client.cio
+  - $libs.ktor.client.websockets
+  - $libs.slf4j.api
+  - $libs.snakeyaml.engine
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+  - $libs.ktor.server.cio
+  - $libs.ktor.server.websockets
+  - $libs.slf4j.simple
+
+settings:
+  kotlin:
+    explicitApi: strict
+    serialization: enabled
+  publishing:
+    artifactId: hearth-core
