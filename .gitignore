@@ -20,3 +20,6 @@ local.properties
 
 # Jar copied into the add-on folder
 docker/addon/app.jar
+
+# Claude Code agent worktrees
+.claude/worktrees/
