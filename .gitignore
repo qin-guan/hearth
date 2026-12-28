@@ -17,3 +17,6 @@ local.properties
 .fleet/
 .vscode/
 .DS_Store
+
+# Jar copied into the add-on folder
+docker/addon/app.jar
