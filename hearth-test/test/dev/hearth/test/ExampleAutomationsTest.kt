@@ -10,7 +10,10 @@ import dev.hearth.tts.TtsEngine
 import dev.hearth.tts.TtsQueue
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
@@ -102,6 +105,17 @@ class ExampleAutomationsTest {
 
         advanceTimeBy(24.hours)
         assertEquals(2, serviceCalls("notify", "notify").size)
+    }
+
+    @Test
+    fun `schedules follow the time zone Home Assistant reports`() = runHearthTest(
+        configure = { app("reminder") { schedule.daily("22:30") { notify("Doors check") } } },
+        given = { config = buildJsonObject { put("time_zone", "Asia/Singapore") } },
+        start = Instant.parse("2026-01-01T14:00:00Z"), // 22:00 there
+    ) {
+        assertEquals(ZoneId.of("Asia/Singapore"), hearth.timeZone)
+        advanceTimeBy(30.minutes)
+        assertServiceCalled("notify", "notify")
     }
 
     @Test

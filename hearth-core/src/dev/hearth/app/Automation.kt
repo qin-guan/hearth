@@ -8,8 +8,7 @@ package dev.hearth.app
  *     override suspend fun HearthApp.start() {
  *         binarySensor("binary_sensor.motion").stateChanges()
  *             .turnedOn()
- *             .onEach { light(lamp).turnOn() }
- *             .launchIn(this)
+ *             .subscribe { light(lamp).turnOn() }
  *     }
  * }
  * ```

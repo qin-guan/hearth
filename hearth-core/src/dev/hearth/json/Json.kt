@@ -15,8 +15,8 @@ internal val HaJson: Json = Json {
 }
 
 /**
- * A forgiving [HaJson] for user-defined types decoded from attributes, event data and
- * service responses, whose exact JSON types vary between integrations.
+ * A forgiving [HaJson], for data whose exact JSON types vary between integrations:
+ * user-defined types, registry entries and command results.
  */
 internal val LenientJson: Json = Json(HaJson) {
     isLenient = true

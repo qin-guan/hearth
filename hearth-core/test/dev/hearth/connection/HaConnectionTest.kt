@@ -22,6 +22,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -139,8 +140,10 @@ class HaConnectionTest {
                     command.succeed("[]")
                     registries++
                 }
+                server.next("get_config").succeed("""{"time_zone":"Asia/Singapore"}""")
                 start.join()
                 assertEquals("on", hearth.states.current("light.a")?.state)
+                assertEquals(ZoneId.of("Asia/Singapore"), hearth.timeZone)
                 hearth.stop()
             }
         }

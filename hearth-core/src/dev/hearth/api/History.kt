@@ -7,7 +7,6 @@ import dev.hearth.json.EmptyJsonObject
 import dev.hearth.json.obj
 import dev.hearth.json.string
 import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.HaCommandException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -54,7 +53,7 @@ public suspend fun Hearth.history(
         put("include_start_time_state", includeStartTimeState)
         put("significant_changes_only", significantChangesOnly)
         put("no_attributes", !includeAttributes)
-    }) as? JsonObject ?: throw HaCommandException("invalid_response", "Unexpected result of '$command'")
+    }) as? JsonObject ?: throw unexpectedResult(command)
 
     return result.mapValues { (entityId, states) ->
         (states as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.toState(entityId) }
@@ -70,7 +69,11 @@ public suspend fun HearthApp.history(
     entityIds: Collection<String>,
     start: Instant,
     end: Instant? = null,
-): Map<String, List<EntityState>> = hearth.history(entityIds, start, end)
+    includeStartTimeState: Boolean = true,
+    significantChangesOnly: Boolean = true,
+    includeAttributes: Boolean = true,
+): Map<String, List<EntityState>> =
+    hearth.history(entityIds, start, end, includeStartTimeState, significantChangesOnly, includeAttributes)
 
 /** Logbook entries between [start] and [end] (default: now), optionally only for [entityIds]. */
 public suspend fun Hearth.logbook(
@@ -83,7 +86,7 @@ public suspend fun Hearth.logbook(
         put("start_time", start.toString())
         if (end != null) put("end_time", end.toString())
         if (entityIds.isNotEmpty()) put("entity_ids", JsonArray(entityIds.map(::JsonPrimitive)))
-    }) as? JsonArray ?: throw HaCommandException("invalid_response", "Unexpected result of '$command'")
+    }) as? JsonArray ?: throw unexpectedResult(command)
 
     return result.mapNotNull { element ->
         val entry = element as? JsonObject ?: return@mapNotNull null

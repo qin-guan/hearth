@@ -34,8 +34,13 @@ public class HearthBuilder internal constructor() {
     /** Time source used by schedules. */
     public var clock: Clock = Clock.System
 
-    /** Zone in which schedule times of day are interpreted. Defaults to the JVM's zone. */
-    public var timeZone: ZoneId = ZoneId.systemDefault()
+    /**
+     * Zone in which schedule times of day are interpreted. Leave null to use the zone
+     * configured in Home Assistant.
+     *
+     * @see Hearth.timeZone
+     */
+    public var timeZone: ZoneId? = null
 
     /** Replaces the WebSocket connection, e.g. with an in-memory fake Home Assistant. */
     @HearthInternalApi
@@ -127,7 +132,7 @@ public class HearthBuilder internal constructor() {
         require(transport != null || token.isNotBlank()) {
             "A Home Assistant long-lived access token is required"
         }
-        require(environment == null || environment.orEmpty().any { it.isLetterOrDigit() }) {
+        require(environment?.any { it.isLetterOrDigit() } != false) {
             "environment must contain letters or digits"
         }
         if (manageAppToggles) {
@@ -153,7 +158,7 @@ public class HearthBuilder internal constructor() {
             customTransport = transport,
             dispatcher = dispatcher,
             clock = clock,
-            timeZone = timeZone,
+            configuredTimeZone = timeZone,
         )
     }
 }
@@ -163,14 +168,12 @@ public class HearthBuilder internal constructor() {
  *
  * ```kotlin
  * fun main() = hearth {
- *     url = "http://homeassistant.local:8123"
- *     token = System.getenv("HA_TOKEN")
+ *     fromEnvironment() // e.g. HA_URL and HA_TOKEN
  *
  *     app("motion-lights") {
  *         binarySensor("binary_sensor.hallway_motion").stateChanges()
  *             .turnedOn()
- *             .onEach { light("light.hallway").turnOn(brightness = 200) }
- *             .launchIn(this)
+ *             .subscribe { light("light.hallway").turnOn(brightness = 200) }
  *     }
  * }.run()
  * ```

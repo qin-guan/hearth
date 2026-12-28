@@ -3,14 +3,13 @@ package dev.hearth.api
 import dev.hearth.Hearth
 import dev.hearth.app.HearthApp
 import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.HaJson
+import dev.hearth.json.LenientJson
 import dev.hearth.protocol.HaCommandException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -48,8 +47,6 @@ public data class ServiceDescription(
     val response: JsonObject? = null,
 )
 
-private val lenientJson = Json(HaJson) { coerceInputValues = true }
-
 private val servicesSerializer =
     MapSerializer(String.serializer(), MapSerializer(String.serializer(), ServiceDescription.serializer()))
 
@@ -59,10 +56,14 @@ internal fun <T> decodeResult(
     serializer: DeserializationStrategy<T>,
     result: JsonElement,
 ): T = try {
-    lenientJson.decodeFromJsonElement(serializer, result)
+    LenientJson.decodeFromJsonElement(serializer, result)
 } catch (e: IllegalArgumentException) {
-    throw HaCommandException("invalid_response", "Unexpected result of '$command': ${e.message}")
+    throw unexpectedResult(command, e.message)
 }
+
+/** The error for a command result Hearth cannot make sense of. */
+internal fun unexpectedResult(command: String, detail: String? = null): HaCommandException =
+    HaCommandException("invalid_response", "Unexpected result of '$command'" + detail?.let { ": $it" }.orEmpty())
 
 /** Reads Home Assistant's core configuration. */
 public suspend fun Hearth.config(): HaConfig =

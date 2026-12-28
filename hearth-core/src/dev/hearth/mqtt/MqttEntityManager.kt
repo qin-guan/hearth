@@ -3,10 +3,9 @@ package dev.hearth.mqtt
 import dev.hearth.Hearth
 import dev.hearth.json.EmptyJsonObject
 import dev.hearth.json.HaJson
-import dev.hearth.json.obj
 import dev.hearth.json.putIfNotNull
 import dev.hearth.json.string
-import dev.hearth.trigger.triggerPayload
+import dev.hearth.trigger.Triggers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.serialization.json.Json
@@ -115,14 +114,8 @@ public class MqttEntityManager(
      * a switch is turned on. The entity's state does not change until you report it with
      * [setState]. The subscription exists only while collected.
      */
-    public fun commands(entityId: String): Flow<String> {
-        val trigger = buildJsonObject {
-            put("platform", "mqtt")
-            put("topic", topics(entityId).command)
-        }
-        return hearth.connection.subscribe("subscribe_trigger", triggerPayload(trigger))
-            .mapNotNull { it.obj("variables")?.obj("trigger")?.string("payload") }
-    }
+    public fun commands(entityId: String): Flow<String> =
+        hearth.onTrigger(Triggers.mqtt(topics(entityId).command)).mapNotNull { it.raw.string("payload") }
 
     private suspend fun publish(topic: String, payload: String, retain: Boolean) {
         hearth.callService("mqtt", "publish", buildJsonObject {

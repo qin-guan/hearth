@@ -28,9 +28,9 @@ import kotlin.time.toKotlinInstant
  * Time-based automations. Every schedule returns a [Job] that can be cancelled, and
  * is cancelled with the app that created it.
  *
- * Times of day are interpreted in the zone configured on the builder (the JVM's zone
- * by default), which is not necessarily the one configured in Home Assistant. Sun
- * events come from the `sun.sun` entity, so they follow HA's configured location.
+ * Times of day are interpreted in [dev.hearth.Hearth.timeZone]: the one configured in
+ * Home Assistant unless the builder overrides it. Sun events come from the `sun.sun`
+ * entity, so they follow HA's configured location.
  * HA only publishes the next occurrence of each: when started between an event and a
  * positive offset from it, today's event is estimated as 24 hours before the next, which
  * is typically within a few minutes. Offsets should be well under a day.

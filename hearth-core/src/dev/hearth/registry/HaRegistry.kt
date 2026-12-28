@@ -1,6 +1,6 @@
 package dev.hearth.registry
 
-import dev.hearth.json.HaJson
+import dev.hearth.json.LenientJson
 import dev.hearth.transport.HaTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -20,7 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -41,7 +40,6 @@ public class HaRegistry internal constructor(
     private val transport: HaTransport,
 ) {
     private val log = LoggerFactory.getLogger(HaRegistry::class.java)
-    private val json = Json(HaJson) { coerceInputValues = true }
     private val loading = Mutex()
     private val reloadRequests = Channel<Unit>(Channel.CONFLATED)
 
@@ -123,7 +121,7 @@ public class HaRegistry internal constructor(
         }
         return items.mapNotNull { item ->
             try {
-                json.decodeFromJsonElement(serializer, item)
+                LenientJson.decodeFromJsonElement(serializer, item)
             } catch (e: IllegalArgumentException) { // includes SerializationException
                 log.warn("Ignoring unreadable {} registry entry: {}", registry, e.message)
                 null

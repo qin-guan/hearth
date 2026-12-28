@@ -28,12 +28,15 @@ public val HearthApp.registry: HaRegistry get() = hearth.registry
 public fun HearthApp.entitiesInArea(areaId: String): List<Entity> =
     entities(registry.entitiesInArea(areaId))
 
+/** Entities in any area of the floor. */
 public fun HearthApp.entitiesOnFloor(floorId: String): List<Entity> =
     entities(registry.entitiesOnFloor(floorId))
 
+/** Entities belonging to the device. */
 public fun HearthApp.entitiesOnDevice(deviceId: String): List<Entity> =
     entities(registry.entitiesOnDevice(deviceId))
 
+/** Entities that carry the label themselves. */
 public fun HearthApp.entitiesWithLabel(labelId: String): List<Entity> =
     entities(registry.entitiesWithLabel(labelId))
 

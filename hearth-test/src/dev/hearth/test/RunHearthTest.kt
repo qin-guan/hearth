@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,7 +37,9 @@ import kotlin.time.Instant
  * @param configure Registers the apps under test. Connection settings are preset.
  * @param given Sets up Home Assistant before any app starts.
  * @param start The wall-clock time at which the test begins.
- * @param timeZone Zone in which schedules interpret times of day.
+ * @param timeZone Overrides the zone in which schedules interpret times of day. By default
+ *   it is the `time_zone` of the fake's [FakeHomeAssistant.config], which is UTC.
+ *   it is the `time_zone` of the fake's [FakeHomeAssistant.config], which is UTC.
  * @param timeout Real-time limit of the whole test.
  * @param block The test. Hearth is started and apps have run until their first suspension.
  */
@@ -46,7 +47,7 @@ public fun runHearthTest(
     configure: HearthBuilder.() -> Unit = {},
     given: FakeHomeAssistant.() -> Unit = {},
     start: Instant = Instant.parse("2026-01-01T12:00:00Z"),
-    timeZone: ZoneId = ZoneOffset.UTC,
+    timeZone: ZoneId? = null,
     timeout: Duration = 60.seconds,
     block: suspend HearthTestScope.() -> Unit,
 ): Unit {

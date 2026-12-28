@@ -41,6 +41,9 @@ class FakeHaTransport : HaTransport {
     /** When set, `get_states` waits for it before answering. */
     var statesGate: CompletableDeferred<Unit>? = null
 
+    /** Told the type of every command as it arrives. */
+    var onCommand: (String) -> Unit = {}
+
     private class Subscription(val type: String, val payload: JsonObject) {
         val events = Channel<JsonObject>(Channel.UNLIMITED)
         val eventType = (payload["event_type"] as? JsonPrimitive)?.content
@@ -73,6 +76,7 @@ class FakeHaTransport : HaTransport {
 
     override suspend fun command(type: String, payload: JsonObject): JsonElement {
         commands += type to payload
+        onCommand(type)
         if (type in failingCommands) throw HaCommandException("unauthorized", "Unauthorized")
         results[type]?.let { return it }
         if (type.startsWith("config/")) return JsonArray(emptyList())

@@ -17,5 +17,6 @@ FROM eclipse-temurin:21-jre
 COPY --from=build /app.jar /app/app.jar
 RUN useradd --system --uid 10001 hearth
 USER hearth
-# Pass HA_URL and HA_TOKEN at run time. Set TZ so that schedules use your local time.
+# Pass HA_URL and HA_TOKEN at run time. Schedules use the time zone configured in
+# Home Assistant; set TZ to get log timestamps in your local time.
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

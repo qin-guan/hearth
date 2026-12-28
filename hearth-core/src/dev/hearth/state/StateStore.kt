@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -209,10 +208,7 @@ public class StateStore internal constructor(
 
     private fun decode(element: JsonElement): EntityState? = try {
         HaJson.decodeFromJsonElement(EntityState.serializer(), element)
-    } catch (e: SerializationException) {
-        log.warn("Ignoring unreadable entity state: {}", e.message)
-        null
-    } catch (e: IllegalArgumentException) {
+    } catch (e: IllegalArgumentException) { // includes SerializationException
         log.warn("Ignoring unreadable entity state: {}", e.message)
         null
     }
