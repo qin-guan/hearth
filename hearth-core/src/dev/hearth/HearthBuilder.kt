@@ -1,12 +1,20 @@
 package dev.hearth
 
 import dev.hearth.app.AppDefinition
+import dev.hearth.app.AppSettings
+import dev.hearth.app.Automation
+import dev.hearth.app.ConfigSource
+import dev.hearth.app.automation
+import dev.hearth.app.toggleEntityId
 import dev.hearth.app.HearthApp
 import dev.hearth.transport.HaTransport
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import java.nio.file.Path
 import java.time.ZoneId
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** Configures a [Hearth] instance; see [hearth]. */
 @HearthDsl
@@ -31,16 +39,81 @@ public class HearthBuilder internal constructor() {
     @HearthInternalApi
     public var dispatcher: CoroutineDispatcher = Dispatchers.Default
 
+    /**
+     * Whether each app gets an `input_boolean` helper that switches it on and off.
+     * When false, no helpers are created or watched and apps always run.
+     */
+    public var manageAppToggles: Boolean = true
+
+    /**
+     * Name of this deployment, e.g. `dev`. Prefixes app toggles
+     * (`input_boolean.dev_hearth_<app>`) so that it does not share them with production.
+     */
+    public var environment: String? = null
+
+    /**
+     * Whether to delete, on start, this environment's toggle helpers (ids starting with
+     * `hearth_`) that no registered app uses. Skipped while focus is set. Leave off if
+     * several Hearth processes share an [environment].
+     */
+    public var cleanupOrphanToggles: Boolean = false
+
+    /** Whether to stop all apps when the connection drops and start them anew once it is back. */
+    public var restartAppsOnReconnect: Boolean = false
+
+    /** How long each [HearthApp.onStop] hook may take. */
+    public var stopTimeout: Duration = 5.seconds
+
+    /** Where relative app config paths resolve from. Defaults to the working directory. */
+    public var configDirectory: Path = Path.of("")
+
+    /** Looks up environment variables; replaceable for tests. */
+    @HearthInternalApi
+    public var getenv: (String) -> String? = System::getenv
+
     private val apps = mutableListOf<AppDefinition>()
+    private val focused = mutableSetOf<String>()
 
     /**
      * Registers an automation app. [name] identifies the app in logs and determines
      * its enable toggle (see [Hearth.appToggleEntityId]), so it must be unique.
      */
     public fun app(name: String, block: suspend HearthApp.() -> Unit) {
-        require(name.isNotBlank()) { "App name must not be blank" }
-        require(apps.none { it.name == name }) { "An app named '$name' is already registered" }
-        apps += AppDefinition(name, block)
+        register(automation(name, block))
+    }
+
+    /** Registers a class-based app. */
+    public fun app(name: String, automation: Automation) {
+        register(automation(name, automation))
+    }
+
+    /**
+     * Registers an app with typed configuration, loaded each time it starts:
+     * `app("lights", ConfigSource.file<LightsConfig>()) { config -> }`.
+     * Invalid configuration fails only this app.
+     */
+    public fun <C : Any> app(name: String, config: ConfigSource<C>, block: suspend HearthApp.(C) -> Unit) {
+        register(automation(name, config, block))
+    }
+
+    /** Registers apps declared with [automation]. */
+    public fun apps(vararg definitions: AppDefinition) {
+        definitions.forEach(::register)
+    }
+
+    /**
+     * Runs only the named apps, for development. The `HEARTH_FOCUS` environment variable
+     * (comma-separated names) adds to this.
+     */
+    public fun focus(vararg names: String) {
+        focused += names
+    }
+
+    private fun register(definition: AppDefinition) {
+        require(apps.none { it.name == definition.name }) {
+            "An app named '${definition.name}' is already registered"
+        }
+        apps += definition
     }
 
     @OptIn(HearthInternalApi::class)
@@ -48,9 +121,29 @@ public class HearthBuilder internal constructor() {
         require(transport != null || token.isNotBlank()) {
             "A Home Assistant long-lived access token is required"
         }
+        require(environment == null || environment.orEmpty().any { it.isLetterOrDigit() }) {
+            "environment must contain letters or digits"
+        }
+        if (manageAppToggles) {
+            val clash = apps.groupBy { toggleEntityId(it.name) }.values.firstOrNull { it.size > 1 }
+            require(clash == null) {
+                "Apps ${clash?.map { "'${it.name}'" }} would share one toggle; rename one of them"
+            }
+        }
+        val envFocus = getenv("HEARTH_FOCUS").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
         return Hearth(
             config = HearthConfig(url, token),
             apps = apps.toList(),
+            appSettings = AppSettings(
+                manageToggles = manageAppToggles,
+                environment = environment,
+                cleanupOrphanToggles = cleanupOrphanToggles,
+                focus = focused + envFocus,
+                restartOnReconnect = restartAppsOnReconnect,
+                stopTimeout = stopTimeout,
+                configDirectory = configDirectory,
+                getenv = getenv,
+            ),
             customTransport = transport,
             dispatcher = dispatcher,
             clock = clock,

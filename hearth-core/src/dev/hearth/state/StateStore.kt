@@ -48,6 +48,11 @@ public class StateStore internal constructor(
     private val collectors = ConcurrentHashMap.newKeySet<Collector>()
     private val ready = CompletableDeferred<Unit>()
 
+    private val _synced = MutableStateFlow(false)
+
+    /** `true` while connected and the snapshot for this connection has been applied. */
+    internal val synced: StateFlow<Boolean> = _synced.asStateFlow()
+
     /** Guards updates of [states] and [journal]. */
     private val lock = Any()
 
@@ -87,7 +92,13 @@ public class StateStore internal constructor(
             }
         }
         scope.launch {
-            transport.connected.collectLatest { connected -> if (connected) resync() }
+            transport.connected.collectLatest { connected ->
+                _synced.value = false
+                if (connected) {
+                    resync()
+                    _synced.value = true
+                }
+            }
         }
     }
 

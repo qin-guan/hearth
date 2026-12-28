@@ -14,11 +14,15 @@ import dev.hearth.protocol.Target
 import dev.hearth.scheduler.Scheduler
 import dev.hearth.state.StateStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.slf4j.LoggerFactory
+import kotlin.time.Duration
 
 /**
  * One running automation app, and the receiver of its `app { }` block.
@@ -77,5 +81,37 @@ public class HearthApp internal constructor(
             put("message", message)
             putIfNotNull("title", title)
         })
+    }
+
+    private val stopHooks = mutableListOf<suspend () -> Unit>()
+
+    /**
+     * Runs [block] when this run of the app ends: it is disabled, Hearth stops, its
+     * startup fails or (with `restartAppsOnReconnect`) the connection drops.
+     *
+     * By then the app's coroutines and schedules are cancelled, so don't launch from
+     * [block]. Hooks run one at a time, last registered first, each limited to the
+     * builder's `stopTimeout`. A failing hook is logged and does not stop the others.
+     */
+    public fun onStop(block: suspend () -> Unit) {
+        synchronized(stopHooks) { stopHooks += block }
+    }
+
+    /** Must be called from a non-cancellable context. */
+    internal suspend fun runStopHooks(timeout: Duration) {
+        val hooks = synchronized(stopHooks) { stopHooks.asReversed().toList().also { stopHooks.clear() } }
+        for (hook in hooks) {
+            try {
+                withTimeout(timeout) { hook() }
+            } catch (e: TimeoutCancellationException) {
+                log.warn("A stop hook of app '{}' did not finish within {}", name, timeout, e)
+            } catch (e: Exception) {
+                log.error("A stop hook of app '{}' failed", name, e)
+            }
+        }
+    }
+
+    private companion object {
+        val log = LoggerFactory.getLogger(HearthApp::class.java)
     }
 }

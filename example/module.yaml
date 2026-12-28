@@ -12,3 +12,5 @@ dependencies:
 settings:
   jvm:
     mainClass: example.MainKt
+  kotlin:
+    serialization: enabled

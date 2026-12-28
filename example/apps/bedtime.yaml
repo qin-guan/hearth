@@ -1,0 +1,5 @@
+# Config of the "bedtime" app, see ../src/example/Main.kt
+schedule: "30 22 * * sun-thu" # minute hour day month weekday
+lights:
+  - light.living_room
+  - light.hallway
