@@ -13,23 +13,28 @@ private val USAGE = """
                      --package com.example.home --output src
 
     Usage (offline, from saved JSON):
-      hearth-codegen --states states.json --services services.json \
+      hearth-codegen --states-file states.json --services-file services.json \
                      --package com.example.home --output src
 
     Options:
-      --url <url>        base URL of Home Assistant
-      --token <token>    long-lived access token, or env:NAME to read a variable
-      --states <file>    saved response of GET /api/states
-      --services <file>  saved response of GET /api/services
-      --package <name>   package of the generated code (default: hearth.generated)
-      --output <dir>     source root to write into (default: build/generated/hearth)
-      -h, --help         show this help
+      --url <url>             base URL of Home Assistant
+      --token <token>         long-lived access token, or env:NAME to read a variable
+      --states-file <file>    saved response of GET /api/states
+      --services-file <file>  saved response of GET /api/services
+      --dump <dir>            also save the two responses as states.json and services.json
+                              (states can hold private data such as locations)
+      --metadata <file>       remember attribute types between runs, e.g.
+                              hearth-entity-metadata.json
+      --package <name>        package of the generated code (default: hearth.generated)
+      --output <dir>          source root to write into (default: build/generated/hearth)
+      -h, --help              show this help
 """.trimIndent()
 
-private val OPTIONS = setOf("url", "token", "states", "services", "package", "output")
+private val OPTIONS =
+    setOf("url", "token", "states-file", "services-file", "dump", "metadata", "package", "output")
 
 /** A mistake in how the tool was invoked. */
-private class UsageException(message: String) : Exception(message)
+internal class UsageException(message: String) : Exception(message)
 
 fun main(args: Array<String>) {
     if (args.any { it == "--help" || it == "-h" }) {
@@ -37,7 +42,7 @@ fun main(args: Array<String>) {
         return
     }
     try {
-        generate(parseOptions(args.toList()))
+        run(parseOptions(args.toList()))
     } catch (e: UsageException) {
         fail("${e.message}\nRun with --help for usage.", status = 2)
     } catch (e: SnapshotException) {
@@ -52,35 +57,41 @@ private fun fail(message: String, status: Int = 1): Nothing {
     exitProcess(status)
 }
 
-private fun parseOptions(args: List<String>): Map<String, String> = args.chunked(2).associate { pair ->
+internal fun parseOptions(args: List<String>): Map<String, String> = args.chunked(2).associate { pair ->
     val name = pair.first().removePrefix("--")
     if (!pair.first().startsWith("--") || name !in OPTIONS) throw UsageException("unknown argument '${pair.first()}'")
     name to (pair.getOrNull(1) ?: throw UsageException("--$name needs a value"))
 }
 
-private fun generate(options: Map<String, String>) {
+internal fun run(options: Map<String, String>) {
     val packageName = options["package"] ?: "hearth.generated"
     val outputDir = File(options["output"] ?: "build/generated/hearth")
-    val snapshot = loadSnapshot(options)
+    val raw = loadSnapshot(options)
+    options["dump"]?.let { raw.writeTo(File(it)) }
+    val snapshot = parseSnapshot(raw)
 
-    Generator(snapshot, packageName).generate(outputDir)
+    val metadataFile = options["metadata"]?.let(::File)
+    val generated = generate(snapshot, packageName, metadataFile?.let(Metadata::read) ?: Metadata())
+    generated.files.forEach { it.writeTo(outputDir) }
+    metadataFile?.let(generated.metadata::write)
 
-    val domains = snapshot.entities.keys.map { it.substringBefore('.') }.toSet()
     println(
-        "Generated ${snapshot.entities.size} entities across ${domains.size} domains " +
+        "Generated ${snapshot.entities.size} entities and ${snapshot.services.values.sumOf { it.size }} services " +
             "into ${outputDir.resolve(packageName.replace('.', '/'))}",
     )
 }
 
-private fun loadSnapshot(options: Map<String, String>): InstanceSnapshot {
+private fun loadSnapshot(options: Map<String, String>): RawSnapshot {
     val url = options["url"]
     if (url != null) {
         val token = resolveToken(options["token"] ?: throw UsageException("--token is required with --url"))
         return runBlocking { fetchSnapshot(url, token) }
     }
-    val states = options["states"]
-    val services = options["services"]
-    if (states == null || services == null) throw UsageException("pass either --url, or both --states and --services")
+    val states = options["states-file"]
+    val services = options["services-file"]
+    if (states == null || services == null) {
+        throw UsageException("pass either --url, or both --states-file and --services-file")
+    }
     return readSnapshot(File(states), File(services))
 }
 

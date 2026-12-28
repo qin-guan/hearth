@@ -1,6 +1,9 @@
 package example
 
+import com.example.home.Entities
+import com.example.home.Services
 import com.example.home.SwitchEntities
+import com.example.home.turnOn
 import dev.hearth.app.Automation
 import dev.hearth.app.ConfigSource
 import dev.hearth.app.HearthApp
@@ -14,6 +17,9 @@ import dev.hearth.trigger.Triggers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -56,29 +62,47 @@ fun main() {
 
         // Classic motion lighting, done client-side with Flows.
         app("motion-lights") {
-            val motion = binarySensor("binary_sensor.hallway_motion")
-            val lamp = light("light.hallway")
+            val entities = Entities(hearth)
+            val motion = entities.binarySensor.hallwayMotion
+            val lamp = entities.light.hallway
 
             motion.stateChanges()
                 .turnedOn()
-                .onEach { lamp.turnOn(brightness = 200, transition = 1.0) }
+                .onEach {
+                    // Typed attributes: stay as bright as the living room, if it is on.
+                    val brightness = entities.light.livingRoom.attributes?.brightness ?: 200
+                    lamp.turnOn(brightness = brightness, transition = 1)
+                }
                 .launchIn(this)
 
             // Off only after 5 continuous minutes without motion;
             // motion within that window cancels the pending turn-off.
             motion.stateChanges()
                 .whenStateIsFor(5.minutes) { it.isOff }
-                .onEach { lamp.turnOff(transition = 3.0) }
+                .onEach { lamp.turnOff(transition = 3) }
                 .launchIn(this)
         }
 
-        // Schedules: sunset lighting and a nightly reminder.
+        // Schedules: sunset lighting, a morning forecast and a nightly reminder.
         app("evening") {
+            val entities = Entities(hearth)
+            val services = Services(hearth)
+
             schedule.atSunset(offset = (-30).minutes) {
-                light("light.living_room").turnOn(colorTempKelvin = 2700)
+                // One service call targeting both lights.
+                listOf(entities.light.livingRoom, entities.light.desk).turnOn(colorTempKelvin = 2700)
+            }
+            schedule.daily("07:00") {
+                // A service that returns data, keyed by entity id.
+                val home = entities.weather.home
+                val response = home.getForecasts(type = "daily")
+                val today = response.jsonObject[home.entityId]?.jsonObject?.get("forecast")?.jsonArray?.firstOrNull()
+                val condition = today?.jsonObject?.get("condition")?.jsonPrimitive?.content ?: "unknown"
+                services.notify.mobileAppPhone(message = "Today: $condition", title = "Weather")
             }
             schedule.daily("22:30") {
-                notify("Doors check: it's 22:30.")
+                val on = entities.light.all.count { it.isOn }
+                services.notify.mobileAppPhone(message = "Doors check: it's 22:30, $on lights are on.")
             }
         }
 
