@@ -78,8 +78,10 @@ class EventTest {
                 events("a", "b", "a").collect { received += it.type }
             }
         }) {
-            // The state store holds one more.
-            assertEquals(3, fake.subscriptionCount("subscribe_events"))
+            // The state store holds one more; registry watchers are left out.
+            val appAndStore = fake.subscriptionPayloads("subscribe_events")
+                .count { it["event_type"]?.toString()?.contains("_registry_updated") != true }
+            assertEquals(3, appAndStore)
 
             listOf("b", "c", "a").forEach { fake.emit("subscribe_events", json("""{"event_type":"$it"}""")) }
             runCurrent()

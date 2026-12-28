@@ -21,7 +21,10 @@ import kotlinx.serialization.json.put
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** A WebSocket server speaking enough of the Home Assistant protocol. */
-class FakeHaServer(private val token: String = "secret") : AutoCloseable {
+class FakeHaServer(
+    private val token: String = "secret",
+    private val path: String = "/api/websocket",
+) : AutoCloseable {
     /** Every command received after authentication. */
     val received = Channel<Command>(Channel.UNLIMITED)
     val connections = CopyOnWriteArrayList<DefaultWebSocketServerSession>()
@@ -40,7 +43,7 @@ class FakeHaServer(private val token: String = "secret") : AutoCloseable {
 
     private val server = embeddedServer(CIO, port = 0, host = "127.0.0.1") {
         install(WebSockets)
-        routing { webSocket("/api/websocket") { serve() } }
+        routing { webSocket(path) { serve() } }
     }.start()
 
     val url: String = "http://127.0.0.1:" + runBlocking { server.engine.resolvedConnectors().first().port }

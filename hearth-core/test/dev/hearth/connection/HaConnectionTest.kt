@@ -57,6 +57,24 @@ class HaConnectionTest {
         }
     }
 
+    @Test
+    fun `a custom websocket path is used`() = runBlocking {
+        FakeHaServer(path = "/core/websocket").use { server ->
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val connection = HaConnection(
+                HearthConfig(server.url, "secret", websocketPath = "/core/websocket"),
+                scope,
+            )
+            try {
+                withTimeout(30.seconds) { connection.connect() }
+                assertEquals(1, server.connections.size)
+            } finally {
+                connection.close()
+                scope.cancel()
+            }
+        }
+    }
+
     private val eventFilter = buildJsonObject { put("event_type", "x") }
 
     @Test
@@ -114,6 +132,13 @@ class HaConnectionTest {
                 server.next("subscribe_events").succeed()
                 server.next("get_states").succeed("""[{"entity_id":"light.a","state":"on",
                     "last_changed":"2026-01-01T00:00:00.123456+00:00"}]""")
+                var registries = 0
+                while (registries < 5) {
+                    val command = server.received.receive()
+                    if (!command.type.startsWith("config/")) continue
+                    command.succeed("[]")
+                    registries++
+                }
                 start.join()
                 assertEquals("on", hearth.states.current("light.a")?.state)
                 hearth.stop()

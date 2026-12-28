@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -31,28 +32,50 @@ class FakeHaTransport : HaTransport {
     /** How many of the next service calls fail. */
     var failingServiceCalls = 0
 
+    /** Canned results by command type; registry lists default to empty. */
+    val results = mutableMapOf<String, JsonElement>()
+
+    /** Command types answered with an `unauthorized` error. */
+    val failingCommands = mutableSetOf<String>()
+
     /** When set, `get_states` waits for it before answering. */
     var statesGate: CompletableDeferred<Unit>? = null
 
     private class Subscription(val type: String, val payload: JsonObject) {
         val events = Channel<JsonObject>(Channel.UNLIMITED)
+        val eventType = (payload["event_type"] as? JsonPrimitive)?.content
+
+        fun accepts(event: JsonObject): Boolean {
+            val actual = (event["event_type"] as? JsonPrimitive)?.content
+            return eventType == null || actual == null || actual == eventType
+        }
     }
 
     private val subscriptions = mutableListOf<Subscription>()
 
-    val subscriptionCount: Int get() = subscriptions.size
-
-    private val subscriptionPayloads = mutableListOf<Pair<String, JsonObject>>()
-
-    /** The payload of the latest subscription of [type]. */
-    fun subscriptionPayload(type: String): JsonObject = subscriptionPayloads.last { it.first == type }.second
+    /** Active subscriptions, leaving out those the registry keeps to watch for changes. */
+    val subscriptionCount: Int
+        get() = subscriptions.count { it.eventType?.endsWith("_registry_updated") != true }
 
     fun subscriptionCount(type: String): Int = subscriptions.count { it.type == type }
+
+    fun subscriptionPayloads(type: String): List<JsonObject> =
+        subscriptions.filter { it.type == type }.map { it.payload }
+
+    fun commandCount(type: String): Int = commands.count { it.first == type }
+
+    private val subscriptionPayloadHistory = mutableListOf<Pair<String, JsonObject>>()
+
+    /** The payload of the latest subscription of [type], even if it has ended. */
+    fun subscriptionPayload(type: String): JsonObject = subscriptionPayloadHistory.last { it.first == type }.second
 
     fun serviceCalls(): List<JsonObject> = commands.filter { it.first == "call_service" }.map { it.second }
 
     override suspend fun command(type: String, payload: JsonObject): JsonElement {
         commands += type to payload
+        if (type in failingCommands) throw HaCommandException("unauthorized", "Unauthorized")
+        results[type]?.let { return it }
+        if (type.startsWith("config/")) return JsonArray(emptyList())
         return when (type) {
             "get_states" -> {
                 val snapshot = JsonArray(states.values.map { HaJson.encodeToJsonElement(EntityState.serializer(), it) })
@@ -86,26 +109,18 @@ class FakeHaTransport : HaTransport {
     }
 
     override fun subscribe(type: String, payload: JsonObject): Flow<JsonObject> = flow {
-        val entry = Subscription(type, payload)
-        subscriptions += entry
-        subscriptionPayloads += type to payload
+        val subscription = Subscription(type, payload)
+        subscriptions += subscription
+        subscriptionPayloadHistory += type to payload
         try {
-            for (event in entry.events) emit(event)
+            for (event in subscription.events) emit(event)
         } finally {
-            subscriptions -= entry
+            subscriptions -= subscription
         }
     }
 
     fun emit(type: String, event: JsonObject) {
-        subscriptions
-            .filter { it.type == type && it.wants(event) }
-            .forEach { it.events.trySend(event) }
-    }
-
-    /** Like Home Assistant, only delivers the event type that was subscribed to. */
-    private fun Subscription.wants(event: JsonObject): Boolean {
-        val wanted = payload["event_type"] ?: return true
-        return event["event_type"]?.let { it == wanted } ?: true
+        subscriptions.filter { it.type == type && it.accepts(event) }.forEach { it.events.trySend(event) }
     }
 
     fun setState(entityId: String, state: String?, attributes: JsonObject = JsonObject(emptyMap())) {
