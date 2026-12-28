@@ -3,7 +3,7 @@
 
 package com.example.home
 
-import dev.hearth.json.RoundingLongSerializer
+import io.github.qin_guan.hearth.json.RoundingLongSerializer
 import kotlin.Boolean
 import kotlin.Double
 import kotlin.Long
