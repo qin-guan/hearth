@@ -3,14 +3,14 @@ package dev.hearth.entity
 import dev.hearth.Hearth
 import dev.hearth.json.putIfNotNull
 import dev.hearth.protocol.isOn
-import dev.hearth.protocol.numericState
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 // Hand-written wrappers for the most common domains. hearth-codegen emits the full
 // set from the services of your own instance.
 
-public class LightEntity(entityId: String, hearth: Hearth) : Entity(entityId, hearth) {
+public class LightEntity(entityId: String, hearth: Hearth) :
+    TypedEntity<LightAttributes>(entityId, hearth, LightAttributes.serializer()) {
     public val isOn: Boolean get() = state.isOn
 
     public suspend fun turnOn(
@@ -40,11 +40,13 @@ public class BinarySensorEntity(entityId: String, hearth: Hearth) : Entity(entit
     public val isOn: Boolean get() = state.isOn
 }
 
-public class SensorEntity(entityId: String, hearth: Hearth) : Entity(entityId, hearth) {
-    public val valueAsDouble: Double? get() = state.numericState
+public class SensorEntity(entityId: String, hearth: Hearth) : NumericEntity(entityId, hearth) {
+    /** Same as [value]. */
+    public val valueAsDouble: Double? get() = value
 }
 
-public class ClimateEntity(entityId: String, hearth: Hearth) : Entity(entityId, hearth) {
+public class ClimateEntity(entityId: String, hearth: Hearth) :
+    TypedEntity<ClimateAttributes>(entityId, hearth, ClimateAttributes.serializer()) {
     public suspend fun setTemperature(temperature: Double): Unit =
         callService("set_temperature", buildJsonObject { put("temperature", temperature) })
 

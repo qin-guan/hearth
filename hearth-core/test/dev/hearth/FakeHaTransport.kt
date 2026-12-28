@@ -25,14 +25,21 @@ class FakeHaTransport : HaTransport {
     val commands = mutableListOf<Pair<String, JsonObject>>()
     var rejectHelperCreation = false
 
+    /** The `result` of every `call_service`. */
+    var serviceResult: JsonElement = JsonNull
+
     /** When set, `get_states` waits for it before answering. */
     var statesGate: CompletableDeferred<Unit>? = null
 
-    private val subscriptions = mutableListOf<Pair<String, Channel<JsonObject>>>()
+    private class Subscription(val type: String, val payload: JsonObject) {
+        val events = Channel<JsonObject>(Channel.UNLIMITED)
+    }
+
+    private val subscriptions = mutableListOf<Subscription>()
 
     val subscriptionCount: Int get() = subscriptions.size
 
-    fun subscriptionCount(type: String): Int = subscriptions.count { it.first == type }
+    fun subscriptionCount(type: String): Int = subscriptions.count { it.type == type }
 
     fun serviceCalls(): List<JsonObject> = commands.filter { it.first == "call_service" }.map { it.second }
 
@@ -53,7 +60,7 @@ class FakeHaTransport : HaTransport {
 
             "call_service" -> {
                 applyToggle(payload)
-                JsonNull
+                serviceResult
             }
 
             else -> JsonNull
@@ -67,17 +74,25 @@ class FakeHaTransport : HaTransport {
     }
 
     override fun subscribe(type: String, payload: JsonObject): Flow<JsonObject> = flow {
-        val entry = type to Channel<JsonObject>(Channel.UNLIMITED)
+        val entry = Subscription(type, payload)
         subscriptions += entry
         try {
-            for (event in entry.second) emit(event)
+            for (event in entry.events) emit(event)
         } finally {
             subscriptions -= entry
         }
     }
 
     fun emit(type: String, event: JsonObject) {
-        subscriptions.filter { it.first == type }.forEach { it.second.trySend(event) }
+        subscriptions
+            .filter { it.type == type && it.wants(event) }
+            .forEach { it.events.trySend(event) }
+    }
+
+    /** Like Home Assistant, only delivers the event type that was subscribed to. */
+    private fun Subscription.wants(event: JsonObject): Boolean {
+        val wanted = payload["event_type"] ?: return true
+        return event["event_type"]?.let { it == wanted } ?: true
     }
 
     fun setState(entityId: String, state: String?, attributes: JsonObject = JsonObject(emptyMap())) {

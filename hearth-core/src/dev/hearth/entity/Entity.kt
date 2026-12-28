@@ -8,9 +8,11 @@ import dev.hearth.protocol.Target
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * A handle to a single Home Assistant entity.
@@ -38,6 +40,21 @@ public open class Entity(
     /** Changes where the state *value* changed. */
     public fun stateValueChanges(): Flow<StateChange> = stateChanges().filter { it.stateValueChanged }
 
+    /**
+     * [stateChanges] preceded by a synthetic change carrying the current state, with a
+     * null `old`. Nothing extra is emitted for an entity that is unknown.
+     */
+    public fun stateChangesWithCurrent(): Flow<StateChange> =
+        hearth.states.changesWithCurrent(setOf(entityId))
+
+    /** [stateValueChanges], preceded by the current state like [stateChangesWithCurrent]. */
+    public fun stateValueChangesWithCurrent(): Flow<StateChange> =
+        stateChangesWithCurrent().filter { it.stateValueChanged }
+
+    /** The `friendly_name` attribute, or null if unknown or unnamed. */
+    public val friendlyName: String?
+        get() = attribute("friendly_name")?.contentOrNull
+
     /** A primitive attribute of the current state, or null if absent or not a primitive. */
     public fun attribute(name: String): JsonPrimitive? =
         (state?.attributes?.get(name) as? JsonPrimitive)?.takeUnless { it is JsonNull }
@@ -45,4 +62,15 @@ public open class Entity(
     /** Calls a service of this entity's domain, targeting this entity. */
     public suspend fun callService(service: String, data: JsonObject = EmptyJsonObject): Unit =
         hearth.callService(domain, service, data, Target.entities(entityId))
+
+    /**
+     * Like [callService] for a service that returns data. Returns the service's whole
+     * response, which most entity services key by entity id.
+     *
+     * @see Hearth.callServiceForResponse
+     */
+    public suspend fun callServiceForResponse(
+        service: String,
+        data: JsonObject = EmptyJsonObject,
+    ): JsonElement = hearth.callServiceForResponse(domain, service, data, Target.entities(entityId))
 }

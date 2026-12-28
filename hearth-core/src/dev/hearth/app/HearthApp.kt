@@ -8,11 +8,13 @@ import dev.hearth.entity.Entity
 import dev.hearth.entity.LightEntity
 import dev.hearth.entity.SensorEntity
 import dev.hearth.entity.SwitchEntity
+import dev.hearth.event.Event
 import dev.hearth.json.EmptyJsonObject
 import dev.hearth.json.putIfNotNull
 import dev.hearth.protocol.Target
 import dev.hearth.scheduler.Scheduler
 import dev.hearth.state.StateStore
+import dev.hearth.trigger.TriggerFiring
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonArray
@@ -63,13 +65,13 @@ public class HearthApp internal constructor(
         hearth.fireEvent(eventType, data)
 
     /** @see Hearth.events */
-    public fun events(eventType: String? = null): Flow<JsonObject> = hearth.events(eventType)
+    public fun events(eventType: String? = null): Flow<Event> = hearth.events(eventType)
 
     /** @see Hearth.onTrigger */
-    public fun onTrigger(trigger: JsonObject): Flow<JsonObject> = hearth.onTrigger(trigger)
+    public fun onTrigger(trigger: JsonObject): Flow<TriggerFiring> = hearth.onTrigger(trigger)
 
     /** @see Hearth.onTrigger */
-    public fun onTrigger(triggers: JsonArray): Flow<JsonObject> = hearth.onTrigger(triggers)
+    public fun onTrigger(triggers: JsonArray): Flow<TriggerFiring> = hearth.onTrigger(triggers)
 
     /** Sends a message through the `notify.notify` service. */
     public suspend fun notify(message: String, title: String? = null) {
