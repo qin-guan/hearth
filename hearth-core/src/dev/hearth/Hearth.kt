@@ -2,7 +2,9 @@ package dev.hearth
 
 import dev.hearth.api.HaRestClient
 import dev.hearth.app.AppDefinition
-import dev.hearth.app.AppSupervisor
+import dev.hearth.app.AppManager
+import dev.hearth.app.AppSettings
+import dev.hearth.app.AppState
 import dev.hearth.app.toggleEntityId
 import dev.hearth.connection.HaConnection
 import dev.hearth.event.Event
@@ -24,8 +26,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
@@ -34,7 +36,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.slf4j.LoggerFactory
 import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Clock
@@ -42,18 +43,25 @@ import kotlin.time.Clock
 /** The root object: owns the connection, the state store, and all apps. Create one with [hearth]. */
 public class Hearth internal constructor(
     config: HearthConfig,
-    private val apps: List<AppDefinition>,
+    apps: List<AppDefinition>,
+    internal val appSettings: AppSettings,
     customTransport: HaTransport?,
     dispatcher: CoroutineDispatcher,
     internal val clock: Clock,
     internal val timeZone: ZoneId,
 ) {
-    private val log = LoggerFactory.getLogger(Hearth::class.java)
     private val rootScope = CoroutineScope(SupervisorJob() + dispatcher + CoroutineName("hearth"))
 
     /** Apps live under their own job so they can be torn down while the connection is still up. */
     private val appScope = CoroutineScope(rootScope.coroutineContext + SupervisorJob(rootScope.coroutineContext.job))
     private val started = AtomicBoolean()
+    private val appManager = AppManager(apps, appSettings)
+
+    /** What each registered app is doing, by name. */
+    public val appStates: StateFlow<Map<String, AppState>> get() = appManager.states
+
+    /** What the last start of the app named [appName] threw, or null if it did not fail. */
+    public fun appFailure(appName: String): Throwable? = appManager.failure(appName)
 
     /** The link to Home Assistant, usable for raw commands Hearth does not wrap. */
     public val connection: HaTransport = customTransport ?: HaConnection(config, rootScope)
@@ -84,10 +92,7 @@ public class Hearth internal constructor(
             stop()
             throw e
         }
-        log.info("Hearth connected; supervising {} app(s)", apps.size)
-        apps.forEach { definition ->
-            appScope.launch { AppSupervisor(this@Hearth, definition).supervise() }
-        }
+        appManager.start(this, appScope)
     }
 
     /**
@@ -95,11 +100,19 @@ public class Hearth internal constructor(
      * connection fails permanently, in which case the cause is thrown.
      */
     public fun run(): Unit = runBlocking {
+        // So that apps' stop hooks also run when the process is terminated.
+        val shutdownHook = Thread { runBlocking { this@Hearth.stop() } }
+        Runtime.getRuntime().addShutdownHook(shutdownHook)
         try {
             start()
             connection.awaitFailure()
         } finally {
             stop()
+            try {
+                Runtime.getRuntime().removeShutdownHook(shutdownHook)
+            } catch (_: IllegalStateException) {
+                // The JVM is already shutting down, so the hook is running.
+            }
         }
     }
 
@@ -112,7 +125,7 @@ public class Hearth internal constructor(
     }
 
     /** The `input_boolean` entity that enables or disables the app named [appName]. */
-    public fun appToggleEntityId(appName: String): String = toggleEntityId(appName)
+    public fun appToggleEntityId(appName: String): String = toggleEntityId(appName, appSettings.environment)
 
     /** Calls any Home Assistant service, optionally with a rich [target]. */
     public suspend fun callService(
