@@ -544,11 +544,50 @@ cp build/tasks/_example_executableJarJvm/example-jvm-executable.jar docker/addon
 Copy `docker/addon/` to `/addons/hearth` on the Home Assistant host and install "Hearth
 automations" from the add-on store. It connects with the Supervisor token.
 
-<!-- CODEGEN SECTION -->
 ## Typed code generation
 
-`hearth-codegen` generates typed entity accessors and service methods from your own instance.
-Run `./kotlin run -m hearth-codegen -- --help` for its options.
+`hearth-codegen` reads your instance's states and services and generates Kotlin for them
+(`Attributes.kt`, `Entities.kt`, `Services.kt`). Run `./kotlin run -m hearth-codegen -- --help` for all options.
+
+```bash
+./kotlin run -m hearth-codegen -- \
+  --url http://homeassistant.local:8123 --token env:HA_TOKEN \
+  --metadata hearth-entity-metadata.json \
+  --package com.example.home --output example/src
+```
+
+```kotlin
+app("evening") {
+    val entities = Entities(hearth)
+    val services = Services(hearth)
+
+    // Typed attributes
+    val brightness: Long? = entities.light.livingRoom.attributes?.brightness
+
+    // Entity services, and one call for several entities (import com.example.home.turnOn)
+    entities.light.hallway.turnOn(brightness = brightness ?: 200)
+    listOf(entities.light.livingRoom, entities.light.desk).turnOn(colorTempKelvin = 2700)
+
+    // Every service, including domains without entities
+    services.notify.mobileAppPhone(message = "Lights are on")
+    services.light.turnOff(Target.areas("kitchen"))
+
+    // Services that return data
+    val forecast: JsonElement = entities.weather.home.getForecasts(type = "daily")
+}
+```
+
+- Required service fields are required parameters, and date and time fields take `java.time` types.
+  `select` fields are `String`s, with their options listed in the KDoc.
+- Services that may return data also get a `...WithResponse` variant.
+- Sensors with a unit, `state_class` or numeric device class become `NumericSensorEntity`s.
+  `entities.light.all` lists every entity of a domain.
+- An attribute is only known if some entity reported it. Keep the `--metadata` file in version control
+  so attributes that are absent right now, such as the brightness of a light that is off, are not lost.
+- For reproducible builds, `--dump <dir>` saves the fetched JSON, and `--states-file` and
+  `--services-file` generate from it. Dumps can hold private data such as locations.
+
+[`example/codegen/`](example/codegen/) has a sample snapshot and the command that generated the example's sources.
 
 ## NetDaemon feature parity
 
@@ -587,10 +626,13 @@ Run `./kotlin run -m hearth-codegen -- --help` for its options.
 | Logging | ✅ | SLF4J |
 | Testing support | ✅ | Published `hearth-test` module |
 | Docker image, add-on | 🟡 | Scaffolds, not build-tested; no published image |
-<!-- CODEGEN PARITY ROWS -->
-| Code generator: entity accessors | ✅ | One class per domain |
-| Code generator: service methods | 🟡 | Per entity; number, boolean and text parameters |
-| Code generator: typed attributes, services class, metadata merging | ❌ | |
+| Codegen: entity classes with typed attributes | ✅ | `TypedEntity<XAttributes>`, `entities.<domain>.all` |
+| Codegen: attribute metadata merging | ✅ | `--metadata` file |
+| Codegen: numeric sensor classes | ✅ | `NumericSensorEntity` |
+| Codegen: `Services` for all domains, targets, rich selectors | ✅ | `select` fields are `String` |
+| Codegen: entity and multi-entity extension methods | ✅ | |
+| Codegen: service return values | ✅ | Returns `JsonElement` |
+| Codegen: shared attribute interfaces | ❌ | |
 | HA integration service callbacks | ❌ | Use a custom event or webhook trigger |
 | Dependency injection container | ❌ | By design: constructor arguments and lambdas suffice; bring Koin if you like |
 | Rx types (`IObservable`, `IScheduler`) | ❌ | By design: `Flow` and structured concurrency cover them |
