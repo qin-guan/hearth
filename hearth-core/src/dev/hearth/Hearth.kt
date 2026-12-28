@@ -4,12 +4,16 @@ import dev.hearth.app.AppDefinition
 import dev.hearth.app.AppSupervisor
 import dev.hearth.app.toggleEntityId
 import dev.hearth.connection.HaConnection
+import dev.hearth.event.Event
+import dev.hearth.event.decodeEvents
 import dev.hearth.json.EmptyJsonObject
 import dev.hearth.json.HaJson
 import dev.hearth.protocol.HaAuthenticationException
 import dev.hearth.protocol.Target
 import dev.hearth.state.StateStore
 import dev.hearth.transport.HaTransport
+import dev.hearth.trigger.TriggerFiring
+import dev.hearth.trigger.decodeTriggerFirings
 import dev.hearth.trigger.triggerPayload
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
@@ -24,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -106,12 +111,40 @@ public class Hearth internal constructor(
         data: JsonObject = EmptyJsonObject,
         target: Target? = null,
     ) {
-        connection.command("call_service", buildJsonObject {
-            put("domain", domain)
-            put("service", service)
-            if (data.isNotEmpty()) put("service_data", data)
-            if (target != null) put("target", HaJson.encodeToJsonElement(Target.serializer(), target))
-        })
+        connection.command("call_service", serviceCall(domain, service, data, target))
+    }
+
+    /**
+     * Calls a service that returns data, such as `weather.get_forecasts` or
+     * `calendar.get_events`, and returns that data ([JsonNull] if there is none).
+     * Home Assistant rejects the call for services that do not support responses;
+     * use [callService] for those.
+     *
+     * @see callServiceForResponseAs
+     */
+    public suspend fun callServiceForResponse(
+        domain: String,
+        service: String,
+        data: JsonObject = EmptyJsonObject,
+        target: Target? = null,
+    ): JsonElement {
+        val payload = serviceCall(domain, service, data, target, returnResponse = true)
+        val result = connection.command("call_service", payload)
+        return (result as? JsonObject)?.get("response") ?: JsonNull
+    }
+
+    private fun serviceCall(
+        domain: String,
+        service: String,
+        data: JsonObject,
+        target: Target?,
+        returnResponse: Boolean = false,
+    ): JsonObject = buildJsonObject {
+        put("domain", domain)
+        put("service", service)
+        if (data.isNotEmpty()) put("service_data", data)
+        if (target != null) put("target", HaJson.encodeToJsonElement(Target.serializer(), target))
+        if (returnResponse) put("return_response", true)
     }
 
     /** Fires a custom event on the Home Assistant event bus. */
@@ -123,13 +156,15 @@ public class Hearth internal constructor(
     }
 
     /**
-     * Events from the Home Assistant bus, as raw JSON (`event_type`, `data`, ...).
-     * Omit [eventType] to receive every event. The subscription exists only while collected.
+     * Events from the Home Assistant bus. Omit [eventType] to receive every event.
+     * The subscription exists only while collected.
+     *
+     * @see dev.hearth.event.dataAs
      */
-    public fun events(eventType: String? = null): Flow<JsonObject> =
+    public fun events(eventType: String? = null): Flow<Event> =
         connection.subscribe("subscribe_events", buildJsonObject {
             if (eventType != null) put("event_type", eventType)
-        })
+        }).decodeEvents()
 
     /**
      * Firings of a native Home Assistant trigger (`subscribe_trigger`). Debounce, `for:`
@@ -138,11 +173,11 @@ public class Hearth internal constructor(
      *
      * @see dev.hearth.trigger.Triggers
      */
-    public fun onTrigger(trigger: JsonObject): Flow<JsonObject> = subscribeTrigger(trigger)
+    public fun onTrigger(trigger: JsonObject): Flow<TriggerFiring> = subscribeTrigger(trigger)
 
     /** Like [onTrigger], firing when any of [triggers] matches. */
-    public fun onTrigger(triggers: JsonArray): Flow<JsonObject> = subscribeTrigger(triggers)
+    public fun onTrigger(triggers: JsonArray): Flow<TriggerFiring> = subscribeTrigger(triggers)
 
-    private fun subscribeTrigger(trigger: JsonElement): Flow<JsonObject> =
-        connection.subscribe("subscribe_trigger", triggerPayload(trigger))
+    private fun subscribeTrigger(trigger: JsonElement): Flow<TriggerFiring> =
+        connection.subscribe("subscribe_trigger", triggerPayload(trigger)).decodeTriggerFirings()
 }

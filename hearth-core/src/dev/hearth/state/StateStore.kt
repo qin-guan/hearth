@@ -54,7 +54,8 @@ public class StateStore internal constructor(
     /** Events seen while a snapshot is in flight, which may be newer than the snapshot. */
     private var journal: MutableList<Pair<String, EntityState?>>? = null
 
-    private class Collector(val entityId: String?) {
+    /** [entityIds] limits what is buffered; null means every entity. */
+    private class Collector(val entityIds: Set<String>?) {
         val changes = Channel<StateChange>(BUFFER_CAPACITY)
     }
 
@@ -65,7 +66,17 @@ public class StateStore internal constructor(
     public val changes: Flow<StateChange> = changesMatching(null)
 
     /** Changes of a single entity. */
-    public fun changes(entityId: String): Flow<StateChange> = changesMatching(entityId)
+    public fun changes(entityId: String): Flow<StateChange> = changesMatching(setOf(entityId))
+
+    /** Changes of any of [entityIds], through a single buffer. */
+    public fun changes(entityIds: Set<String>): Flow<StateChange> = changesMatching(entityIds.toSet())
+
+    /**
+     * Like [changes], preceded by a synthetic change with a null `old` for each entity
+     * that currently has a state.
+     */
+    internal fun changesWithCurrent(entityIds: Set<String>): Flow<StateChange> =
+        changesMatching(entityIds.toSet(), withCurrent = true)
 
     /** Current state of [entityId], or null if unknown. */
     public fun current(entityId: String): EntityState? = states[entityId]?.value
@@ -96,10 +107,22 @@ public class StateStore internal constructor(
         ready.await()
     }
 
-    private fun changesMatching(entityId: String?): Flow<StateChange> = flow {
-        val collector = Collector(entityId)
-        collectors += collector
+    private fun changesMatching(
+        entityIds: Set<String>?,
+        withCurrent: Boolean = false,
+    ): Flow<StateChange> = flow {
+        val collector = Collector(entityIds)
+        // Under the lock, so no change can slip between the current states and the live ones.
+        val initial = synchronized(lock) {
+            collectors += collector
+            if (withCurrent) {
+                entityIds.orEmpty().mapNotNull { id -> current(id)?.let { StateChange(id, null, it) } }
+            } else {
+                emptyList()
+            }
+        }
         try {
+            for (change in initial) emit(change)
             for (change in collector.changes) emit(change)
         } finally {
             collectors -= collector
@@ -163,7 +186,7 @@ public class StateStore internal constructor(
 
     private fun publish(change: StateChange) {
         collectors.forEach { collector ->
-            if (collector.entityId != null && collector.entityId != change.entityId) return@forEach
+            if (collector.entityIds?.contains(change.entityId) == false) return@forEach
             if (collector.changes.trySend(change).isFailure) {
                 log.warn("Dropping change of {}: a collector is not keeping up", change.entityId)
             }

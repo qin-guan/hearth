@@ -3,11 +3,13 @@ package dev.hearth.flow
 import dev.hearth.protocol.EntityState
 import dev.hearth.protocol.StateChange
 import dev.hearth.protocol.isOn
+import dev.hearth.protocol.newValue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
 
@@ -53,3 +55,6 @@ public fun Flow<StateChange>.whenStateIsFor(
         }
     }
 }
+
+/** The new state of each change as a number, skipping removals and non-numeric states. */
+public fun Flow<StateChange>.numericValues(): Flow<Double> = mapNotNull { it.newValue }

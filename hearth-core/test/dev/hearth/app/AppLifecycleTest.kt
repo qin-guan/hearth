@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlin.test.Test
@@ -55,7 +54,7 @@ class AppLifecycleTest {
             app("My App") {
                 starts++
                 schedule.interval(1.minutes) { ticks++ }
-                events("ping").onEach { events += it.getValue("data").jsonObject.getValue("n").jsonPrimitive.content }
+                events("ping").onEach { events += it.data.getValue("n").jsonPrimitive.content }
                     .launchIn(this)
                 launch {
                     try {
@@ -67,6 +66,7 @@ class AppLifecycleTest {
             }
         }) {
             fun ping(n: String) = fake.emit("subscribe_events", buildJsonObject {
+                put("event_type", "ping")
                 put("data", buildJsonObject { put("n", n) })
             })
             // The state store holds one subscription, the app a second one.

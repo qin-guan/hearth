@@ -14,6 +14,15 @@ internal val HaJson: Json = Json {
     explicitNulls = false
 }
 
+/**
+ * A forgiving [HaJson] for user-defined types decoded from attributes, event data and
+ * service responses, whose exact JSON types vary between integrations.
+ */
+internal val LenientJson: Json = Json(HaJson) {
+    isLenient = true
+    coerceInputValues = true
+}
+
 internal val EmptyJsonObject: JsonObject = JsonObject(emptyMap())
 
 internal fun JsonObjectBuilder.putIfNotNull(key: String, value: String?) {
