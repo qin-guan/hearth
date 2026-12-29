@@ -1,7 +1,7 @@
 package io.github.qin_guan.hearth.app
 
-import dev.hearth.Hearth
-import dev.hearth.json.string
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.json.string
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

@@ -1,9 +1,9 @@
 package io.github.qin_guan.hearth
 
-import dev.hearth.json.HaJson
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

@@ -1,9 +1,9 @@
 package io.github.qin_guan.hearth.tts
 
-import dev.hearth.Hearth
-import dev.hearth.json.putIfNotNull
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.json.putIfNotNull
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

@@ -13,10 +13,10 @@ import kotlin.test.assertTrue
 private const val FIXTURE = "hearth-codegen/testResources"
 
 /** Where the golden output lives. It is part of the test sources, so it must compile. */
-private const val GOLDEN = "hearth-codegen/test/dev/hearth/codegen/golden"
+private const val GOLDEN = "hearth-codegen/test/io/github/qin_guan/hearth/codegen/golden"
 
 class GeneratorTest {
-    private val generated = generate(snapshotOf(FIXTURE), "dev.hearth.codegen.golden")
+    private val generated = generate(snapshotOf(FIXTURE), "io.github.qin_guan.hearth.codegen.golden")
     private val sources = generated.files.associate { it.name to it.toString().flatten() }
     private val attributes = sources.getValue("Attributes")
     private val entities = sources.getValue("Entities")

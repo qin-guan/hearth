@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.test
 
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
-import dev.hearth.protocol.Target
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.protocol.Target
+import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,11 +1,11 @@
 package io.github.qin_guan.hearth.mqtt
 
-import dev.hearth.Hearth
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.HaJson
-import dev.hearth.json.putIfNotNull
-import dev.hearth.json.string
-import dev.hearth.trigger.Triggers
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.putIfNotNull
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.trigger.Triggers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.serialization.json.Json

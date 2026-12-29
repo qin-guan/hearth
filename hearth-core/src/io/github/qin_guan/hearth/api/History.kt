@@ -1,12 +1,12 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.Hearth
-import dev.hearth.app.HearthApp
-import dev.hearth.entity.Entity
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.obj
-import dev.hearth.json.string
-import dev.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.entity.Entity
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.obj
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.protocol.EntityState
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

@@ -3,8 +3,8 @@
 
 package com.example.home
 
-import dev.hearth.Hearth
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.protocol.Target
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

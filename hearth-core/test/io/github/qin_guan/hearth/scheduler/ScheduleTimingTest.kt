@@ -2,10 +2,10 @@
 
 package io.github.qin_guan.hearth.scheduler
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.HearthBuilder
-import dev.hearth.app.HearthApp
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.HearthBuilder
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope

@@ -2,8 +2,8 @@
 
 package io.github.qin_guan.hearth.test
 
-import dev.hearth.Hearth
-import dev.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.protocol.EntityState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

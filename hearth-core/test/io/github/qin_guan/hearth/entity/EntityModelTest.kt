@@ -2,15 +2,15 @@
 
 package io.github.qin_guan.hearth.entity
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.flow.numericValues
-import dev.hearth.json.HaJson
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.StateChange
-import dev.hearth.protocol.isAvailable
-import dev.hearth.protocol.newValue
-import dev.hearth.protocol.oldValue
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.flow.numericValues
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.StateChange
+import io.github.qin_guan.hearth.protocol.isAvailable
+import io.github.qin_guan.hearth.protocol.newValue
+import io.github.qin_guan.hearth.protocol.oldValue
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -47,7 +47,7 @@ class EntityModelTest {
             """{"entity_id":"a.b","state":"on","context":{"id":"1","parent_id":null,"user_id":"u"}}""",
         )
 
-        assertEquals(dev.hearth.protocol.Context("1", null, "u"), state.context)
+        assertEquals(io.github.qin_guan.hearth.protocol.Context("1", null, "u"), state.context)
     }
 
     @Test

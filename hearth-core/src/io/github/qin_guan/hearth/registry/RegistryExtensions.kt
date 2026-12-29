@@ -1,8 +1,8 @@
 package io.github.qin_guan.hearth.registry
 
-import dev.hearth.app.HearthApp
-import dev.hearth.entity.Entity
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.entity.Entity
+import io.github.qin_guan.hearth.protocol.Target
 
 // Registry navigation from entities and apps. All of these read the latest snapshot.
 

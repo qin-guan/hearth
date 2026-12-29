@@ -2,9 +2,9 @@
 
 package io.github.qin_guan.hearth.flow
 
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.StateChange
-import dev.hearth.protocol.isOn
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.StateChange
+import io.github.qin_guan.hearth.protocol.isOn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf

@@ -2,12 +2,12 @@
 
 package io.github.qin_guan.hearth.app
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.HearthBuilder
-import dev.hearth.HearthInternalApi
-import dev.hearth.hearth
-import dev.hearth.transport.HaTransport
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.HearthBuilder
+import io.github.qin_guan.hearth.HearthInternalApi
+import io.github.qin_guan.hearth.hearth
+import io.github.qin_guan.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay

@@ -3,12 +3,12 @@
 
 package io.github.qin_guan.hearth.codegen.golden
 
-import dev.hearth.Hearth
-import dev.hearth.entity.Entity
-import dev.hearth.entity.TypedEntity
-import dev.hearth.entity.TypedNumericEntity
-import dev.hearth.protocol.Target
-import dev.hearth.protocol.isOn
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.entity.Entity
+import io.github.qin_guan.hearth.entity.TypedEntity
+import io.github.qin_guan.hearth.entity.TypedNumericEntity
+import io.github.qin_guan.hearth.protocol.Target
+import io.github.qin_guan.hearth.protocol.isOn
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime

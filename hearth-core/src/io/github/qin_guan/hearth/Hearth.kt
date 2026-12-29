@@ -1,26 +1,26 @@
 package io.github.qin_guan.hearth
 
-import dev.hearth.api.HaRestClient
-import dev.hearth.api.config
-import dev.hearth.app.AppDefinition
-import dev.hearth.app.AppManager
-import dev.hearth.app.AppSettings
-import dev.hearth.app.AppState
-import dev.hearth.app.toggleEntityId
-import dev.hearth.connection.HaConnection
-import dev.hearth.event.Event
-import dev.hearth.event.decodeEvents
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.HaJson
-import dev.hearth.protocol.HaAuthenticationException
-import dev.hearth.protocol.HaException
-import dev.hearth.protocol.Target
-import dev.hearth.registry.HaRegistry
-import dev.hearth.state.StateStore
-import dev.hearth.transport.HaTransport
-import dev.hearth.trigger.TriggerFiring
-import dev.hearth.trigger.decodeTriggerFirings
-import dev.hearth.trigger.triggerPayload
+import io.github.qin_guan.hearth.api.HaRestClient
+import io.github.qin_guan.hearth.api.config
+import io.github.qin_guan.hearth.app.AppDefinition
+import io.github.qin_guan.hearth.app.AppManager
+import io.github.qin_guan.hearth.app.AppSettings
+import io.github.qin_guan.hearth.app.AppState
+import io.github.qin_guan.hearth.app.toggleEntityId
+import io.github.qin_guan.hearth.connection.HaConnection
+import io.github.qin_guan.hearth.event.Event
+import io.github.qin_guan.hearth.event.decodeEvents
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.protocol.HaAuthenticationException
+import io.github.qin_guan.hearth.protocol.HaException
+import io.github.qin_guan.hearth.protocol.Target
+import io.github.qin_guan.hearth.registry.HaRegistry
+import io.github.qin_guan.hearth.state.StateStore
+import io.github.qin_guan.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.trigger.TriggerFiring
+import io.github.qin_guan.hearth.trigger.decodeTriggerFirings
+import io.github.qin_guan.hearth.trigger.triggerPayload
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -225,7 +225,7 @@ public class Hearth internal constructor(
      * Events from the Home Assistant bus. Omit [eventType] to receive every event.
      * The subscription exists only while collected.
      *
-     * @see dev.hearth.event.dataAs
+     * @see io.github.qin_guan.hearth.event.dataAs
      */
     public fun events(eventType: String? = null): Flow<Event> =
         connection.subscribe("subscribe_events", buildJsonObject {
@@ -237,7 +237,7 @@ public class Hearth internal constructor(
      * durations, templates and zones are evaluated by HA. The subscription exists only
      * while collected. Requires an admin token.
      *
-     * @see dev.hearth.trigger.Triggers
+     * @see io.github.qin_guan.hearth.trigger.Triggers
      */
     public fun onTrigger(trigger: JsonObject): Flow<TriggerFiring> = subscribeTrigger(trigger)
 

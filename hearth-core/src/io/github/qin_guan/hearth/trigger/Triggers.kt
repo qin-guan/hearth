@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.trigger
 
-import dev.hearth.json.putIfNotNull
+import io.github.qin_guan.hearth.json.putIfNotNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

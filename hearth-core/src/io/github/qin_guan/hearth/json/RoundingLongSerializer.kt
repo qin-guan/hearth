@@ -20,7 +20,7 @@ import kotlin.math.roundToLong
  */
 public object RoundingLongSerializer : KSerializer<Long> {
     override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("dev.hearth.json.RoundingLong", PrimitiveKind.LONG)
+        PrimitiveSerialDescriptor("io.github.qin_guan.hearth.json.RoundingLong", PrimitiveKind.LONG)
 
     override fun deserialize(decoder: Decoder): Long {
         val json = decoder as? JsonDecoder ?: return decoder.decodeLong()

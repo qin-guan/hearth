@@ -8,12 +8,12 @@ changes are `Flow`s, schedules and subscriptions are cancelled with the app that
 and the whole thing can be unit tested in virtual time without a Home Assistant.
 
 ```kotlin
-import dev.hearth.flow.subscribe
-import dev.hearth.flow.turnedOn
-import dev.hearth.flow.whenStateIsFor
-import dev.hearth.fromEnvironment
-import dev.hearth.hearth
-import dev.hearth.protocol.isOff
+import io.github.qin_guan.hearth.flow.subscribe
+import io.github.qin_guan.hearth.flow.turnedOn
+import io.github.qin_guan.hearth.flow.whenStateIsFor
+import io.github.qin_guan.hearth.fromEnvironment
+import io.github.qin_guan.hearth.hearth
+import io.github.qin_guan.hearth.protocol.isOff
 import kotlin.time.Duration.Companion.minutes
 
 fun main() = hearth {
@@ -154,13 +154,13 @@ not affect the others.
 ### Lambdas, classes and typed configuration
 
 ```kotlin
-import dev.hearth.app.Automation
-import dev.hearth.app.ConfigSource
-import dev.hearth.app.HearthApp
-import dev.hearth.app.automation
-import dev.hearth.app.install
-import dev.hearth.fromEnvironment
-import dev.hearth.hearth
+import io.github.qin_guan.hearth.app.Automation
+import io.github.qin_guan.hearth.app.ConfigSource
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.app.automation
+import io.github.qin_guan.hearth.app.install
+import io.github.qin_guan.hearth.fromEnvironment
+import io.github.qin_guan.hearth.hearth
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -200,9 +200,9 @@ fun main() = hearth {
 ### Toggles, focus, environments and states
 
 ```kotlin
-import dev.hearth.app.AppState
-import dev.hearth.fromEnvironment
-import dev.hearth.hearth
+import io.github.qin_guan.hearth.app.AppState
+import io.github.qin_guan.hearth.fromEnvironment
+import io.github.qin_guan.hearth.hearth
 
 val house = hearth {
     fromEnvironment()
@@ -255,9 +255,9 @@ Each state carries `lastChanged`, `lastUpdated` and `context` (who or what cause
 has `isOn`, `isOff`, `isAvailable` and `numericState`. After a reconnect the cache is
 reloaded, and whatever changed or was removed in the meantime is emitted as a normal change.
 
-Most helpers are extension functions, so import them from `dev.hearth.flow`,
-`dev.hearth.entity`, `dev.hearth.protocol` and friends; your IDE will suggest the import.
-Import `dev.hearth.flow.subscribe` by name: behind wildcard imports it is ambiguous with
+Most helpers are extension functions, so import them from `io.github.qin_guan.hearth.flow`,
+`io.github.qin_guan.hearth.entity`, `io.github.qin_guan.hearth.protocol` and friends; your IDE will suggest the import.
+Import `io.github.qin_guan.hearth.flow.subscribe` by name: behind wildcard imports it is ambiguous with
 a deprecated function of the same name in `kotlinx.coroutines.flow`.
 
 ## Flow operators and `subscribe`
@@ -458,12 +458,12 @@ tts.speak("media_player.kitchen", "Dinner is ready", piper).join() // wait for p
 `hearth-test` runs your apps against an in-memory Home Assistant in virtual time.
 
 ```kotlin
-import dev.hearth.app.HearthApp
-import dev.hearth.flow.subscribe
-import dev.hearth.flow.turnedOn
-import dev.hearth.flow.whenStateIsFor
-import dev.hearth.protocol.isOff
-import dev.hearth.test.runHearthTest
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.flow.subscribe
+import io.github.qin_guan.hearth.flow.turnedOn
+import io.github.qin_guan.hearth.flow.whenStateIsFor
+import io.github.qin_guan.hearth.protocol.isOff
+import io.github.qin_guan.hearth.test.runHearthTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.minutes
 

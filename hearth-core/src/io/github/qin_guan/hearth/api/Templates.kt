@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.Hearth
-import dev.hearth.app.HearthApp
-import dev.hearth.json.string
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
@@ -18,7 +18,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
-private val log = LoggerFactory.getLogger("dev.hearth.api.Templates")
+private val log = LoggerFactory.getLogger("io.github.qin_guan.hearth.api.Templates")
 
 private val DEFAULT_RENDER_TIMEOUT = 10.seconds
 

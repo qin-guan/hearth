@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.transport
 
-import dev.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.EmptyJsonObject
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +35,8 @@ public interface HaTransport {
      * Sends a command and returns the `result` payload of the response
      * ([kotlinx.serialization.json.JsonNull] if there is none).
      *
-     * @throws dev.hearth.protocol.HaCommandException if Home Assistant reports failure.
-     * @throws dev.hearth.protocol.HaConnectionException if the command could not complete.
+     * @throws io.github.qin_guan.hearth.protocol.HaCommandException if Home Assistant reports failure.
+     * @throws io.github.qin_guan.hearth.protocol.HaConnectionException if the command could not complete.
      */
     public suspend fun command(type: String, payload: JsonObject = EmptyJsonObject): JsonElement
 

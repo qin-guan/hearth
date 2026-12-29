@@ -1,8 +1,8 @@
 package io.github.qin_guan.hearth.entity
 
-import dev.hearth.Hearth
-import dev.hearth.json.putIfNotNull
-import dev.hearth.protocol.isOn
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.json.putIfNotNull
+import io.github.qin_guan.hearth.protocol.isOn
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 

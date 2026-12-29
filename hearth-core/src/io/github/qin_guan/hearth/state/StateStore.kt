@@ -1,13 +1,13 @@
 package io.github.qin_guan.hearth.state
 
-import dev.hearth.json.HaJson
-import dev.hearth.json.asObjectOrNull
-import dev.hearth.json.obj
-import dev.hearth.json.string
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.HaException
-import dev.hearth.protocol.StateChange
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.asObjectOrNull
+import io.github.qin_guan.hearth.json.obj
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.HaException
+import io.github.qin_guan.hearth.protocol.StateChange
+import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

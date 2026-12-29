@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.test
 
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

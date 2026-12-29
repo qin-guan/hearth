@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.Hearth
-import dev.hearth.app.HearthApp
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.LenientJson
-import dev.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.LenientJson
+import io.github.qin_guan.hearth.protocol.HaCommandException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

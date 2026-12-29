@@ -2,7 +2,7 @@
 
 package io.github.qin_guan.hearth
 
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable

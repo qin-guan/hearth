@@ -1,11 +1,11 @@
 package io.github.qin_guan.hearth.event
 
-import dev.hearth.Hearth
-import dev.hearth.app.HearthApp
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.HaJson
-import dev.hearth.json.LenientJson
-import dev.hearth.protocol.Context
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.LenientJson
+import io.github.qin_guan.hearth.protocol.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge

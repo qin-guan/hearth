@@ -2,9 +2,9 @@
 
 package io.github.qin_guan.hearth.app
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.HearthInternalApi
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.HearthInternalApi
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import java.nio.file.Files

@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.flow
 
-import dev.hearth.app.HearthApp
+import io.github.qin_guan.hearth.app.HearthApp
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import org.slf4j.LoggerFactory
 
-private val log = LoggerFactory.getLogger("dev.hearth.flow.Subscribe")
+private val log = LoggerFactory.getLogger("io.github.qin_guan.hearth.flow.Subscribe")
 
 /**
  * Runs [action] for each element, one at a time, until [scope] or the returned job is

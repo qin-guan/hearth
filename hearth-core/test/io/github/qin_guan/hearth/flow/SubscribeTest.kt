@@ -3,8 +3,8 @@
 package io.github.qin_guan.hearth.flow
 
 // Star imports on purpose: kotlinx has its own (hidden-away) `subscribe`, which must not clash.
-import dev.hearth.*
-import dev.hearth.flow.*
+import io.github.qin_guan.hearth.*
+import io.github.qin_guan.hearth.flow.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.test.*

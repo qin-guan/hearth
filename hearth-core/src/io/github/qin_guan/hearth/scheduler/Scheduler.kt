@@ -1,7 +1,7 @@
 package io.github.qin_guan.hearth.scheduler
 
-import dev.hearth.json.string
-import dev.hearth.state.StateStore
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.state.StateStore
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -28,7 +28,7 @@ import kotlin.time.toKotlinInstant
  * Time-based automations. Every schedule returns a [Job] that can be cancelled, and
  * is cancelled with the app that created it.
  *
- * Times of day are interpreted in [dev.hearth.Hearth.timeZone]: the one configured in
+ * Times of day are interpreted in [io.github.qin_guan.hearth.Hearth.timeZone]: the one configured in
  * Home Assistant unless the builder overrides it. Sun events come from the `sun.sun`
  * entity, so they follow HA's configured location.
  * HA only publishes the next occurrence of each: when started between an event and a

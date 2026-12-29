@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.codegen
 
-import dev.hearth.codegen.golden.Entities
-import dev.hearth.codegen.golden.Services
-import dev.hearth.codegen.golden.turnOff
-import dev.hearth.protocol.Target
-import dev.hearth.test.runHearthTest
+import io.github.qin_guan.hearth.codegen.golden.Entities
+import io.github.qin_guan.hearth.codegen.golden.Services
+import io.github.qin_guan.hearth.codegen.golden.turnOff
+import io.github.qin_guan.hearth.protocol.Target
+import io.github.qin_guan.hearth.test.runHearthTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -62,7 +62,7 @@ class GeneratedCodeTest {
         entities.light.livingRoom.musicAssistantToggle()
         listOf(entities.light.kitchen, entities.light.desk).turnOff(transition = 2)
         val forecast = entities.weather.home.getForecasts(type = "daily")
-        emptyList<dev.hearth.codegen.golden.LightEntity>().turnOff()
+        emptyList<io.github.qin_guan.hearth.codegen.golden.LightEntity>().turnOff()
 
         assertEquals(JsonPrimitive("sunny"), forecast)
         val (cross, both, weather) = ha.serviceCalls

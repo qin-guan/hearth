@@ -1,9 +1,9 @@
 package io.github.qin_guan.hearth
 
-import dev.hearth.app.HearthApp
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.LenientJson
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.LenientJson
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

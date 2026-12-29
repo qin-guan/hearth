@@ -2,11 +2,11 @@
 
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.entity.Entity
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.entity.Entity
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.launchIn

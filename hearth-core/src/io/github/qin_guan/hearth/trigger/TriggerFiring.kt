@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.trigger
 
-import dev.hearth.json.HaJson
-import dev.hearth.json.obj
-import dev.hearth.json.string
-import dev.hearth.protocol.Context
-import dev.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.obj
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.protocol.Context
+import io.github.qin_guan.hearth.protocol.EntityState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.serialization.DeserializationStrategy

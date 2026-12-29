@@ -2,9 +2,9 @@
 
 package io.github.qin_guan.hearth.registry
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.protocol.Target
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.protocol.Target
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -136,7 +136,7 @@ class HaRegistryTest {
                 onDevice = entitiesOnDevice("dev2").map { it.entityId }
             }
         }) { hearth ->
-            val light = dev.hearth.entity.Entity("light.sofa", hearth)
+            val light = io.github.qin_guan.hearth.entity.Entity("light.sofa", hearth)
             assertEquals("dev1", light.device?.id)
             assertEquals("Ground", light.floor?.name)
             assertEquals(listOf("Night"), light.labels.map { it.name })

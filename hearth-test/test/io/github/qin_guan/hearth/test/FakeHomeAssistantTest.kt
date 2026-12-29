@@ -2,8 +2,8 @@
 
 package io.github.qin_guan.hearth.test
 
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

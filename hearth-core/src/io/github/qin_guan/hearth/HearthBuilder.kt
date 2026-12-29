@@ -1,13 +1,13 @@
 package io.github.qin_guan.hearth
 
-import dev.hearth.app.AppDefinition
-import dev.hearth.app.AppSettings
-import dev.hearth.app.Automation
-import dev.hearth.app.ConfigSource
-import dev.hearth.app.automation
-import dev.hearth.app.toggleEntityId
-import dev.hearth.app.HearthApp
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.app.AppDefinition
+import io.github.qin_guan.hearth.app.AppSettings
+import io.github.qin_guan.hearth.app.Automation
+import io.github.qin_guan.hearth.app.ConfigSource
+import io.github.qin_guan.hearth.app.automation
+import io.github.qin_guan.hearth.app.toggleEntityId
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path

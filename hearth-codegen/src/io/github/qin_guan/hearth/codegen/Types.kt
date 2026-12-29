@@ -10,13 +10,13 @@ import com.squareup.kotlinpoet.asClassName
 
 /** Names of the library types the generated code refers to. */
 internal object Types {
-    val hearth = ClassName("dev.hearth", "Hearth")
-    val target = ClassName("dev.hearth.protocol", "Target")
-    val entity = ClassName("dev.hearth.entity", "Entity")
-    val typedEntity = ClassName("dev.hearth.entity", "TypedEntity")
-    val typedNumericEntity = ClassName("dev.hearth.entity", "TypedNumericEntity")
-    val isOn = MemberName("dev.hearth.protocol", "isOn", isExtension = true)
-    val roundingLong = ClassName("dev.hearth.json", "RoundingLongSerializer")
+    val hearth = ClassName("io.github.qin_guan.hearth", "Hearth")
+    val target = ClassName("io.github.qin_guan.hearth.protocol", "Target")
+    val entity = ClassName("io.github.qin_guan.hearth.entity", "Entity")
+    val typedEntity = ClassName("io.github.qin_guan.hearth.entity", "TypedEntity")
+    val typedNumericEntity = ClassName("io.github.qin_guan.hearth.entity", "TypedNumericEntity")
+    val isOn = MemberName("io.github.qin_guan.hearth.protocol", "isOn", isExtension = true)
+    val roundingLong = ClassName("io.github.qin_guan.hearth.json", "RoundingLongSerializer")
     val serializable = ClassName("kotlinx.serialization", "Serializable")
     val serialName = ClassName("kotlinx.serialization", "SerialName")
     val jsonElement = ClassName("kotlinx.serialization.json", "JsonElement")

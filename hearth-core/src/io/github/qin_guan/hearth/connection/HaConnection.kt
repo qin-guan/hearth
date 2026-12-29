@@ -1,13 +1,13 @@
 package io.github.qin_guan.hearth.connection
 
-import dev.hearth.HearthConfig
-import dev.hearth.json.HaJson
-import dev.hearth.json.obj
-import dev.hearth.json.string
-import dev.hearth.protocol.HaAuthenticationException
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.HearthConfig
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.obj
+import io.github.qin_guan.hearth.json.string
+import io.github.qin_guan.hearth.protocol.HaAuthenticationException
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.transport.HaTransport
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex

@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.connection
 
-import dev.hearth.HearthConfig
-import dev.hearth.hearth
-import dev.hearth.protocol.HaAuthenticationException
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.HearthConfig
+import io.github.qin_guan.hearth.hearth
+import io.github.qin_guan.hearth.protocol.HaAuthenticationException
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
 import io.ktor.websocket.close
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

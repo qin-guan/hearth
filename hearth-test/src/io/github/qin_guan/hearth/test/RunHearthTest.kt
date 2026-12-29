@@ -2,9 +2,9 @@
 
 package io.github.qin_guan.hearth.test
 
-import dev.hearth.HearthBuilder
-import dev.hearth.HearthInternalApi
-import dev.hearth.hearth
+import io.github.qin_guan.hearth.HearthBuilder
+import io.github.qin_guan.hearth.HearthInternalApi
+import io.github.qin_guan.hearth.hearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope

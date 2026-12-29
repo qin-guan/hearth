@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.protocol
 
-import dev.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.EmptyJsonObject
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject

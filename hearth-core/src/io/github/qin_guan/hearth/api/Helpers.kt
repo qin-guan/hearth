@@ -1,10 +1,10 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.Hearth
-import dev.hearth.app.HearthApp
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.json.putIfNotNull
-import dev.hearth.json.string
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.json.putIfNotNull
+import io.github.qin_guan.hearth.json.string
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

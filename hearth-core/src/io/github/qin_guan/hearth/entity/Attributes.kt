@@ -1,14 +1,14 @@
 package io.github.qin_guan.hearth.entity
 
-import dev.hearth.json.LenientJson
-import dev.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.json.LenientJson
+import io.github.qin_guan.hearth.protocol.EntityState
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import org.slf4j.LoggerFactory
 
-private val log = LoggerFactory.getLogger("dev.hearth.entity.Attributes")
+private val log = LoggerFactory.getLogger("io.github.qin_guan.hearth.entity.Attributes")
 
 /**
  * The attributes decoded into [A], a `@Serializable` class of your own. Unknown keys

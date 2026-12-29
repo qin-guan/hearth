@@ -2,8 +2,8 @@
 
 package io.github.qin_guan.hearth.tts
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job

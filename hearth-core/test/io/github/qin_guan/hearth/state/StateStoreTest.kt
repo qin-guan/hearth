@@ -2,11 +2,11 @@
 
 package io.github.qin_guan.hearth.state
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.protocol.EntityState
-import dev.hearth.protocol.StateChange
-import dev.hearth.stateChangedEvent
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.protocol.StateChange
+import io.github.qin_guan.hearth.stateChangedEvent
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation

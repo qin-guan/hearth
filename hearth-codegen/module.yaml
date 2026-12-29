@@ -20,6 +20,6 @@ test-dependencies:
 
 settings:
   jvm:
-    mainClass: dev.hearth.codegen.MainKt
+    mainClass: io.github.qin_guan.hearth.codegen.MainKt
   kotlin:
     serialization: enabled

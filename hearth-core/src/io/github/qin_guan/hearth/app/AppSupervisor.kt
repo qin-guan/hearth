@@ -1,7 +1,7 @@
 package io.github.qin_guan.hearth.app
 
-import dev.hearth.Hearth
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName

@@ -1,7 +1,7 @@
 package io.github.qin_guan.hearth.entity
 
-import dev.hearth.Hearth
-import dev.hearth.protocol.EntityState
+import io.github.qin_guan.hearth.Hearth
+import io.github.qin_guan.hearth.protocol.EntityState
 import kotlinx.serialization.KSerializer
 
 /**

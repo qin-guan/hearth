@@ -1,8 +1,8 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.HearthConfig
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.HearthConfig
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode

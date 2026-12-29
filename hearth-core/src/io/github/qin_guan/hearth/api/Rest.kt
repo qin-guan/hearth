@@ -1,11 +1,11 @@
 package io.github.qin_guan.hearth.api
 
-import dev.hearth.HearthConfig
-import dev.hearth.app.HearthApp
-import dev.hearth.connection.applyTls
-import dev.hearth.json.HaJson
-import dev.hearth.protocol.HaCommandException
-import dev.hearth.protocol.HaConnectionException
+import io.github.qin_guan.hearth.HearthConfig
+import io.github.qin_guan.hearth.app.HearthApp
+import io.github.qin_guan.hearth.connection.applyTls
+import io.github.qin_guan.hearth.json.HaJson
+import io.github.qin_guan.hearth.protocol.HaCommandException
+import io.github.qin_guan.hearth.protocol.HaConnectionException
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.bearerAuth
@@ -26,7 +26,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * An escape hatch to Home Assistant's REST API, authenticated with the same token.
- * Get it from [dev.hearth.Hearth.rest].
+ * Get it from [io.github.qin_guan.hearth.Hearth.rest].
  *
  * Paths are relative to the configured base URL and written as in Home Assistant's
  * documentation, e.g. `/api/logbook`, and may include a query string.
@@ -93,5 +93,5 @@ public class HaRestClient internal constructor(
     }
 }
 
-/** @see dev.hearth.Hearth.rest */
+/** @see io.github.qin_guan.hearth.Hearth.rest */
 public val HearthApp.rest: HaRestClient get() = hearth.rest

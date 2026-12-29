@@ -1,7 +1,7 @@
 package io.github.qin_guan.hearth.registry
 
-import dev.hearth.json.LenientJson
-import dev.hearth.transport.HaTransport
+import io.github.qin_guan.hearth.json.LenientJson
+import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async

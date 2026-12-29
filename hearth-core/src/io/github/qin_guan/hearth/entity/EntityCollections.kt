@@ -1,8 +1,8 @@
 package io.github.qin_guan.hearth.entity
 
-import dev.hearth.json.EmptyJsonObject
-import dev.hearth.protocol.StateChange
-import dev.hearth.protocol.Target
+import io.github.qin_guan.hearth.json.EmptyJsonObject
+import io.github.qin_guan.hearth.protocol.StateChange
+import io.github.qin_guan.hearth.protocol.Target
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.JsonObject

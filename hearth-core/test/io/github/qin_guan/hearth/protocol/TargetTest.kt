@@ -1,6 +1,6 @@
 package io.github.qin_guan.hearth.protocol
 
-import dev.hearth.json.HaJson
+import io.github.qin_guan.hearth.json.HaJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

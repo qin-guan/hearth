@@ -2,9 +2,9 @@
 
 package io.github.qin_guan.hearth.event
 
-import dev.hearth.FakeHaTransport
-import dev.hearth.protocol.Context
-import dev.hearth.withHearth
+import io.github.qin_guan.hearth.FakeHaTransport
+import io.github.qin_guan.hearth.protocol.Context
+import io.github.qin_guan.hearth.withHearth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
