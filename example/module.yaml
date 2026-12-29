@@ -14,3 +14,7 @@ settings:
     mainClass: example.MainKt
   kotlin:
     serialization: enabled
+
+test-settings:
+  kotlin:
+    explicitApi: disable

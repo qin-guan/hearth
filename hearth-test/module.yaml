@@ -19,3 +19,7 @@ settings:
     serialization: enabled
   publishing:
     artifactId: hearth-test
+
+test-settings:
+  kotlin:
+    explicitApi: disable
