@@ -25,20 +25,16 @@ public val Entity.labels: List<Label> get() = hearth.registry.labelsOf(entityId)
 public val HearthApp.registry: HaRegistry get() = hearth.registry
 
 /** Entities assigned to the area, directly or through their device. */
-public fun HearthApp.entitiesInArea(areaId: String): List<Entity> =
-    entities(registry.entitiesInArea(areaId))
+public fun HearthApp.entitiesInArea(areaId: String): List<Entity> = entities(registry.entitiesInArea(areaId))
 
 /** Entities in any area of the floor. */
-public fun HearthApp.entitiesOnFloor(floorId: String): List<Entity> =
-    entities(registry.entitiesOnFloor(floorId))
+public fun HearthApp.entitiesOnFloor(floorId: String): List<Entity> = entities(registry.entitiesOnFloor(floorId))
 
 /** Entities belonging to the device. */
-public fun HearthApp.entitiesOnDevice(deviceId: String): List<Entity> =
-    entities(registry.entitiesOnDevice(deviceId))
+public fun HearthApp.entitiesOnDevice(deviceId: String): List<Entity> = entities(registry.entitiesOnDevice(deviceId))
 
 /** Entities that carry the label themselves. */
-public fun HearthApp.entitiesWithLabel(labelId: String): List<Entity> =
-    entities(registry.entitiesWithLabel(labelId))
+public fun HearthApp.entitiesWithLabel(labelId: String): List<Entity> = entities(registry.entitiesWithLabel(labelId))
 
 private fun HearthApp.entities(ids: List<String>): List<Entity> = ids.map(::entity)
 

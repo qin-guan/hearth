@@ -55,10 +55,12 @@ public class CronExpression private constructor(
             val transition = rules.getTransition(current)
             val times = when {
                 transition == null -> listOf(current.atZone(zone))
+
                 followsElapsedTime -> rules.getValidOffsets(current)
                     .map { ZonedDateTime.ofInstant(current.toInstant(it), zone) }
 
                 transition.isGap -> listOf(ZonedDateTime.ofInstant(transition.instant, zone))
+
                 else -> listOf(current.atZone(zone)) // atZone picks the first occurrence
             }
             // Later local times cannot be earlier than this one's first occurrence.
@@ -85,9 +87,13 @@ public class CronExpression private constructor(
                     time.toLocalDate().withDayOfMonth(1).plusMonths(1).atStartOfDay()
 
                 !matchesDay(time) -> time.toLocalDate().plusDays(1).atStartOfDay()
+
                 time.hour !in hours -> time.truncatedTo(ChronoUnit.HOURS).plusHours(1)
+
                 time.minute !in minutes -> time.truncatedTo(ChronoUnit.MINUTES).plusMinutes(1)
+
                 time.second !in seconds -> time.plusSeconds(1)
+
                 else -> return time
             }
         }
@@ -158,8 +164,7 @@ public class CronExpression private constructor(
             )
         }
 
-        private fun names(names: String, first: Int): Map<String, Int> =
-            names.split(' ').withIndex().associate { (index, name) -> name to index + first }
+        private fun names(names: String, first: Int): Map<String, Int> = names.split(' ').withIndex().associate { (index, name) -> name to index + first }
 
         private fun String.anyIfQuestionMark() = if (this == "?") "*" else this
 
@@ -169,8 +174,7 @@ public class CronExpression private constructor(
         private fun field(label: String, text: String, range: IntRange, names: Map<String, Int> = emptyMap()): Long {
             fun invalid(): Nothing = throw IllegalArgumentException("Invalid cron $label field: '$text'")
 
-            fun value(token: String): Int =
-                (names[token.lowercase()] ?: token.toIntOrNull())?.takeIf { it in range } ?: invalid()
+            fun value(token: String): Int = (names[token.lowercase()] ?: token.toIntOrNull())?.takeIf { it in range } ?: invalid()
 
             var bits = 0L
             for (item in text.split(',')) {
@@ -180,6 +184,7 @@ public class CronExpression private constructor(
                 val span = pieces[0]
                 val (from, to) = when {
                     span == "*" -> range.first to range.last
+
                     '-' in span -> {
                         val start = value(span.substringBefore('-'))
                         val end = value(span.substringAfter('-'))

@@ -140,9 +140,12 @@ class MqttEntityManagerTest {
                 """{"trigger":{"platform":"mqtt","topic":"homeassistant/switch/pump/set"}}""",
                 fake.subscriptionPayload("subscribe_trigger").toString(),
             )
-            fake.emit("subscribe_trigger", buildJsonObject {
-                putJsonObject("variables") { putJsonObject("trigger") { put("payload", "ON") } }
-            })
+            fake.emit(
+                "subscribe_trigger",
+                buildJsonObject {
+                    putJsonObject("variables") { putJsonObject("trigger") { put("payload", "ON") } }
+                },
+            )
             fake.emit("subscribe_trigger", buildJsonObject { put("context", JsonNull) })
             runCurrent()
 

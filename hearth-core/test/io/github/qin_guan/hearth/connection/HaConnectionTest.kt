@@ -104,22 +104,21 @@ class HaConnectionTest {
     }
 
     @Test
-    fun `a subscription made before connecting does not deadlock startup and receives events`() =
-        connectionTest { server, connection ->
-            val events = Channel<String>(Channel.UNLIMITED)
-            val collector = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
-                connection.subscribe("subscribe_events", eventFilter).collect { events.send(it.toString()) }
-            }
-            launch {
-                val subscribe = server.next("subscribe_events")
-                subscribe.succeed()
-                subscribe.event("""{"n":1}""")
-            }
-            connection.connect()
-            assertEquals("""{"n":1}""", events.receive())
-            launch { server.next("unsubscribe_events").succeed() }
-            collector.cancelAndJoin()
+    fun `a subscription made before connecting does not deadlock startup and receives events`() = connectionTest { server, connection ->
+        val events = Channel<String>(Channel.UNLIMITED)
+        val collector = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            connection.subscribe("subscribe_events", eventFilter).collect { events.send(it.toString()) }
         }
+        launch {
+            val subscribe = server.next("subscribe_events")
+            subscribe.succeed()
+            subscribe.event("""{"n":1}""")
+        }
+        connection.connect()
+        assertEquals("""{"n":1}""", events.receive())
+        launch { server.next("unsubscribe_events").succeed() }
+        collector.cancelAndJoin()
+    }
 
     @Test
     fun `hearth starts up against a server`() = runBlocking {
@@ -131,8 +130,10 @@ class HaConnectionTest {
             withTimeout(30.seconds) {
                 val start = launch { hearth.start() }
                 server.next("subscribe_events").succeed()
-                server.next("get_states").succeed("""[{"entity_id":"light.a","state":"on",
-                    "last_changed":"2026-01-01T00:00:00.123456+00:00"}]""")
+                server.next("get_states").succeed(
+                    """[{"entity_id":"light.a","state":"on",
+                    "last_changed":"2026-01-01T00:00:00.123456+00:00"}]""",
+                )
                 var registries = 0
                 while (registries < 5) {
                     val command = server.received.receive()
@@ -209,26 +210,24 @@ class HaConnectionTest {
     }
 
     @Test
-    fun `pings are sent and a missing pong forces a reconnect`() =
-        connectionTest(pingInterval = 100.milliseconds) { server, connection ->
-            connection.connect()
-            server.next("ping")
-            server.next("ping")
-            assertEquals(1, server.connections.size)
+    fun `pings are sent and a missing pong forces a reconnect`() = connectionTest(pingInterval = 100.milliseconds) { server, connection ->
+        connection.connect()
+        server.next("ping")
+        server.next("ping")
+        assertEquals(1, server.connections.size)
 
-            server.answerPings = false
-            connection.connected.first { !it }
-            server.answerPings = true
-            connection.connected.first { it }
-            assertEquals(2, server.connections.size)
-        }
+        server.answerPings = false
+        connection.connected.first { !it }
+        server.answerPings = true
+        connection.connected.first { it }
+        assertEquals(2, server.connections.size)
+    }
 
     @Test
-    fun `commands fail when disconnected, and in-flight ones when the connection drops`() =
-        connectionTest { server, connection ->
-            assertFailsWith<HaConnectionException> { connection.command("early") }
-            connection.connect()
-            launch { server.next("lost").session.close() }
-            assertFailsWith<HaConnectionException> { connection.command("lost") }
-        }
+    fun `commands fail when disconnected, and in-flight ones when the connection drops`() = connectionTest { server, connection ->
+        assertFailsWith<HaConnectionException> { connection.command("early") }
+        connection.connect()
+        launch { server.next("lost").session.close() }
+        assertFailsWith<HaConnectionException> { connection.command("lost") }
+    }
 }

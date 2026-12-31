@@ -14,20 +14,16 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration
 
 /** Changes into the state [value]. Attribute-only updates while already in it also match. */
-public fun Flow<StateChange>.toState(value: String): Flow<StateChange> =
-    filter { it.new?.state == value }
+public fun Flow<StateChange>.toState(value: String): Flow<StateChange> = filter { it.new?.state == value }
 
 /** Changes whose previous state was [value]. */
-public fun Flow<StateChange>.fromState(value: String): Flow<StateChange> =
-    filter { it.old?.state == value }
+public fun Flow<StateChange>.fromState(value: String): Flow<StateChange> = filter { it.old?.state == value }
 
 /** Changes from anything else to `on`. */
-public fun Flow<StateChange>.turnedOn(): Flow<StateChange> =
-    filter { !it.old.isOn && it.new.isOn }
+public fun Flow<StateChange>.turnedOn(): Flow<StateChange> = filter { !it.old.isOn && it.new.isOn }
 
 /** Changes from `on` to anything else. */
-public fun Flow<StateChange>.turnedOff(): Flow<StateChange> =
-    filter { it.old.isOn && !it.new.isOn }
+public fun Flow<StateChange>.turnedOff(): Flow<StateChange> = filter { it.old.isOn && !it.new.isOn }
 
 /**
  * NetDaemon's `WhenStateIsFor`: once [predicate] turns true for an entity and stays

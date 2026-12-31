@@ -43,8 +43,7 @@ public class HaRestClient internal constructor(
     public suspend fun get(path: String): JsonElement = send(HttpMethod.Get, path, null) { it.toJson() }
 
     /** POSTs [body] to [path]; see [get] for how the response is returned. */
-    public suspend fun post(path: String, body: JsonElement? = null): JsonElement =
-        send(HttpMethod.Post, path, body) { it.toJson() }
+    public suspend fun post(path: String, body: JsonElement? = null): JsonElement = send(HttpMethod.Post, path, body) { it.toJson() }
 
     /** GETs binary content, such as a camera snapshot from `/api/camera_proxy/<entity_id>`. */
     public suspend fun getBytes(path: String): ByteArray = send(HttpMethod.Get, path, null) { it.bodyAsBytes() }

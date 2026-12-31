@@ -20,8 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 
-private fun state(value: String, level: Int = 0, id: String = "switch.a") =
-    EntityState(id, value, buildJsonObject { put("level", level) })
+private fun state(value: String, level: Int = 0, id: String = "switch.a") = EntityState(id, value, buildJsonObject { put("level", level) })
 
 private fun change(old: EntityState?, new: EntityState?) = StateChange((new ?: old)!!.entityId, old, new)
 

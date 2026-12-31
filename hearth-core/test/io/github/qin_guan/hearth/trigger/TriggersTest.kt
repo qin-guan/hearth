@@ -74,8 +74,7 @@ class TriggersTest {
             val job = launch { hearth.onTrigger(Triggers.state("a.b")).toList(firings) }
             runCurrent()
 
-            fun emit(text: String) =
-                fake.emit("subscribe_trigger", Json.parseToJsonElement(text).jsonObject)
+            fun emit(text: String) = fake.emit("subscribe_trigger", Json.parseToJsonElement(text).jsonObject)
             emit("""{"variables":{}}""")
             emit(
                 """{"variables":{"trigger":{"platform":"state","entity_id":"a.b",

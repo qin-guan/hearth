@@ -50,6 +50,7 @@ internal class AppSupervisor(
             desired().distinctUntilChanged().collectLatest { desired ->
                 when (desired) {
                     Desired.Run -> run()
+
                     Desired.Disabled -> {
                         log.info("App '{}' is disabled via {}", name, toggleId)
                         manager.update(name, AppState.Disabled)
@@ -109,9 +110,12 @@ internal class AppSupervisor(
     private suspend fun ensureToggle() {
         if (hearth.states.current(toggleId) != null) return
         try {
-            hearth.connection.command("input_boolean/create", buildJsonObject {
-                put("name", toggleId.removePrefix("input_boolean."))
-            })
+            hearth.connection.command(
+                "input_boolean/create",
+                buildJsonObject {
+                    put("name", toggleId.removePrefix("input_boolean."))
+                },
+            )
             // New helpers start "off"; default a freshly created app to enabled.
             hearth.callService("input_boolean", "turn_on", target = Target.entities(toggleId))
             withTimeoutOrNull(5.seconds) {
@@ -123,7 +127,9 @@ internal class AppSupervisor(
         } catch (e: Exception) {
             log.warn(
                 "Could not create toggle {} for app '{}' ({}); app will run unconditionally",
-                toggleId, name, e.message,
+                toggleId,
+                name,
+                e.message,
             )
         }
     }

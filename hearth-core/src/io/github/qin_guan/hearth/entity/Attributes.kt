@@ -20,8 +20,7 @@ private val log = LoggerFactory.getLogger("io.github.qin_guan.hearth.entity.Attr
 public inline fun <reified A> EntityState.attributesAs(): A = attributesAs(serializer<A>())
 
 /** Like [attributesAs], with an explicit [deserializer]. */
-public fun <A> EntityState.attributesAs(deserializer: DeserializationStrategy<A>): A =
-    LenientJson.decodeFromJsonElement(deserializer, attributes)
+public fun <A> EntityState.attributesAs(deserializer: DeserializationStrategy<A>): A = LenientJson.decodeFromJsonElement(deserializer, attributes)
 
 /**
  * The current attributes decoded into [A], or null if the entity is unknown or they do
@@ -32,13 +31,12 @@ public fun <A> EntityState.attributesAs(deserializer: DeserializationStrategy<A>
 public inline fun <reified A : Any> Entity.attributesAs(): A? = state?.attributesOrNull(serializer<A>())
 
 @PublishedApi
-internal fun <A : Any> EntityState.attributesOrNull(deserializer: DeserializationStrategy<A>): A? =
-    try {
-        attributesAs(deserializer)
-    } catch (e: IllegalArgumentException) { // includes SerializationException
-        log.warn("Attributes of {} do not match the expected type: {}", entityId, e.message)
-        null
-    }
+internal fun <A : Any> EntityState.attributesOrNull(deserializer: DeserializationStrategy<A>): A? = try {
+    attributesAs(deserializer)
+} catch (e: IllegalArgumentException) { // includes SerializationException
+    log.warn("Attributes of {} do not match the expected type: {}", entityId, e.message)
+    null
+}
 
 /** Common attributes of `light` entities. */
 @Serializable

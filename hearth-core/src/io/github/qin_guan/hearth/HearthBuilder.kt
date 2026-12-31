@@ -4,9 +4,9 @@ import io.github.qin_guan.hearth.app.AppDefinition
 import io.github.qin_guan.hearth.app.AppSettings
 import io.github.qin_guan.hearth.app.Automation
 import io.github.qin_guan.hearth.app.ConfigSource
+import io.github.qin_guan.hearth.app.HearthApp
 import io.github.qin_guan.hearth.app.automation
 import io.github.qin_guan.hearth.app.toggleEntityId
-import io.github.qin_guan.hearth.app.HearthApp
 import io.github.qin_guan.hearth.transport.HaTransport
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -178,5 +178,4 @@ public class HearthBuilder internal constructor() {
  * }.run()
  * ```
  */
-public fun hearth(configure: HearthBuilder.() -> Unit): Hearth =
-    HearthBuilder().apply(configure).build()
+public fun hearth(configure: HearthBuilder.() -> Unit): Hearth = HearthBuilder().apply(configure).build()

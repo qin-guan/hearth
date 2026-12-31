@@ -59,12 +59,10 @@ public fun <T> Flow<Event>.dataAs(deserializer: DeserializationStrategy<T>): Flo
  * Events of several types, with one subscription per type. Ordering is preserved within
  * a type, but not guaranteed across types.
  */
-public fun Hearth.events(first: String, second: String, vararg more: String): Flow<Event> =
-    listOf(first, second, *more).distinct().map { events(it) }.merge()
+public fun Hearth.events(first: String, second: String, vararg more: String): Flow<Event> = listOf(first, second, *more).distinct().map { events(it) }.merge()
 
 /** @see Hearth.events */
-public fun HearthApp.events(first: String, second: String, vararg more: String): Flow<Event> =
-    hearth.events(first, second, *more)
+public fun HearthApp.events(first: String, second: String, vararg more: String): Flow<Event> = hearth.events(first, second, *more)
 
 /** Decodes `subscribe_events` payloads, skipping unreadable ones. */
 internal fun Flow<JsonObject>.decodeEvents(): Flow<Event> = mapNotNull { payload ->

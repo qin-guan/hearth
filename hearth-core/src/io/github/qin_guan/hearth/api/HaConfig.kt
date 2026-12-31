@@ -62,16 +62,13 @@ internal fun <T> decodeResult(
 }
 
 /** The error for a command result Hearth cannot make sense of. */
-internal fun unexpectedResult(command: String, detail: String? = null): HaCommandException =
-    HaCommandException("invalid_response", "Unexpected result of '$command'" + detail?.let { ": $it" }.orEmpty())
+internal fun unexpectedResult(command: String, detail: String? = null): HaCommandException = HaCommandException("invalid_response", "Unexpected result of '$command'" + detail?.let { ": $it" }.orEmpty())
 
 /** Reads Home Assistant's core configuration. */
-public suspend fun Hearth.config(): HaConfig =
-    decodeResult("get_config", HaConfig.serializer(), connection.command("get_config"))
+public suspend fun Hearth.config(): HaConfig = decodeResult("get_config", HaConfig.serializer(), connection.command("get_config"))
 
 /** All services, by domain and then service name. */
-public suspend fun Hearth.services(): Map<String, Map<String, ServiceDescription>> =
-    decodeResult("get_services", servicesSerializer, connection.command("get_services"))
+public suspend fun Hearth.services(): Map<String, Map<String, ServiceDescription>> = decodeResult("get_services", servicesSerializer, connection.command("get_services"))
 
 /** @see Hearth.config */
 public suspend fun HearthApp.config(): HaConfig = hearth.config()

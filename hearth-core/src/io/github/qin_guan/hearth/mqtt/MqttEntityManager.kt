@@ -83,12 +83,10 @@ public class MqttEntityManager(
     }
 
     /** Publishes the entity's state. */
-    public suspend fun setState(entityId: String, state: String): Unit =
-        publish(topics(entityId).state, state, retain = true)
+    public suspend fun setState(entityId: String, state: String): Unit = publish(topics(entityId).state, state, retain = true)
 
     /** Replaces the entity's extra attributes. */
-    public suspend fun setAttributes(entityId: String, attributes: JsonObject): Unit =
-        publish(topics(entityId).attributes, attributes.toString(), retain = true)
+    public suspend fun setAttributes(entityId: String, attributes: JsonObject): Unit = publish(topics(entityId).attributes, attributes.toString(), retain = true)
 
     /** Like [setAttributes], from any `@Serializable` value that encodes to a JSON object. */
     public suspend inline fun <reified T> setAttributes(entityId: String, attributes: T) {
@@ -114,16 +112,19 @@ public class MqttEntityManager(
      * a switch is turned on. The entity's state does not change until you report it with
      * [setState]. The subscription exists only while collected.
      */
-    public fun commands(entityId: String): Flow<String> =
-        hearth.onTrigger(Triggers.mqtt(topics(entityId).command)).mapNotNull { it.raw.string("payload") }
+    public fun commands(entityId: String): Flow<String> = hearth.onTrigger(Triggers.mqtt(topics(entityId).command)).mapNotNull { it.raw.string("payload") }
 
     private suspend fun publish(topic: String, payload: String, retain: Boolean) {
-        hearth.callService("mqtt", "publish", buildJsonObject {
-            put("topic", topic)
-            put("payload", payload)
-            put("retain", retain)
-            put("qos", 0)
-        })
+        hearth.callService(
+            "mqtt",
+            "publish",
+            buildJsonObject {
+                put("topic", topic)
+                put("payload", payload)
+                put("retain", retain)
+                put("qos", 0)
+            },
+        )
     }
 
     private class Topics(prefix: String, domain: String, val objectId: String) {

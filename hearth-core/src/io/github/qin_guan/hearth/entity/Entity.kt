@@ -44,24 +44,20 @@ public open class Entity(
      * [stateChanges] preceded by a synthetic change carrying the current state, with a
      * null `old`. Nothing extra is emitted for an entity that is unknown.
      */
-    public fun stateChangesWithCurrent(): Flow<StateChange> =
-        hearth.states.changesWithCurrent(setOf(entityId))
+    public fun stateChangesWithCurrent(): Flow<StateChange> = hearth.states.changesWithCurrent(setOf(entityId))
 
     /** [stateValueChanges], preceded by the current state like [stateChangesWithCurrent]. */
-    public fun stateValueChangesWithCurrent(): Flow<StateChange> =
-        stateChangesWithCurrent().filter { it.stateValueChanged }
+    public fun stateValueChangesWithCurrent(): Flow<StateChange> = stateChangesWithCurrent().filter { it.stateValueChanged }
 
     /** The `friendly_name` attribute, or null if unknown or unnamed. */
     public val friendlyName: String?
         get() = attribute("friendly_name")?.contentOrNull
 
     /** A primitive attribute of the current state, or null if absent or not a primitive. */
-    public fun attribute(name: String): JsonPrimitive? =
-        (state?.attributes?.get(name) as? JsonPrimitive)?.takeUnless { it is JsonNull }
+    public fun attribute(name: String): JsonPrimitive? = (state?.attributes?.get(name) as? JsonPrimitive)?.takeUnless { it is JsonNull }
 
     /** Calls a service of this entity's domain, targeting this entity. */
-    public suspend fun callService(service: String, data: JsonObject = EmptyJsonObject): Unit =
-        hearth.callService(domain, service, data, Target.entities(entityId))
+    public suspend fun callService(service: String, data: JsonObject = EmptyJsonObject): Unit = hearth.callService(domain, service, data, Target.entities(entityId))
 
     /**
      * Like [callService] for a service that returns data. Returns the service's whole

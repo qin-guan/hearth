@@ -45,10 +45,15 @@ internal sealed interface AttributeType {
     companion object {
         fun decode(text: String): AttributeType = when (text) {
             "unknown" -> Unknown
+
             "string" -> Text
+
             "long" -> Integer
+
             "double" -> Decimal
+
             "boolean" -> Bool
+
             else -> if (text.startsWith("list<") && text.endsWith(">")) {
                 ListOf(decode(text.removePrefix("list<").removeSuffix(">")))
             } else {
@@ -58,7 +63,9 @@ internal sealed interface AttributeType {
 
         fun of(value: JsonElement): AttributeType = when (value) {
             JsonNull -> Unknown
+
             is JsonObject -> Json
+
             // A null inside a list cannot go into a List of non-null elements.
             is JsonArray -> ListOf(
                 if (JsonNull in value) Json else value.fold(Unknown as AttributeType) { type, it -> type + of(it) },
@@ -99,8 +106,7 @@ internal data class Metadata(
     /** Ids of numeric entities, so that one that is unavailable keeps its class. */
     val numericEntities: Set<String> = emptySet(),
 ) {
-    fun group(domain: String, numeric: Boolean): GroupMetadata =
-        groups.firstOrNull { it.domain == domain && it.numeric == numeric } ?: GroupMetadata(domain, numeric)
+    fun group(domain: String, numeric: Boolean): GroupMetadata = groups.firstOrNull { it.domain == domain && it.numeric == numeric } ?: GroupMetadata(domain, numeric)
 
     fun write(file: File) {
         file.absoluteFile.parentFile?.mkdirs()

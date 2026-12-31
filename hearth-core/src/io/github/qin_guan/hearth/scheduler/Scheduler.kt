@@ -84,8 +84,7 @@ public class Scheduler internal constructor(
     public fun runAt(at: LocalDateTime, block: suspend () -> Unit): Job = runAt(at.atZone(zone), block)
 
     /** Runs [block] once at [at]. */
-    public fun runAt(at: ZonedDateTime, block: suspend () -> Unit): Job =
-        runAt(at.toInstant().toKotlinInstant(), block)
+    public fun runAt(at: ZonedDateTime, block: suspend () -> Unit): Job = runAt(at.toInstant().toKotlinInstant(), block)
 
     /**
      * Runs [block] at a fixed rate: at [startingAt] (one [period] from now if omitted),
@@ -133,28 +132,22 @@ public class Scheduler internal constructor(
     }
 
     /** Runs [block] at sunrise every day. A negative [offset] runs before sunrise. */
-    public fun atSunrise(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_rising", offset, block)
+    public fun atSunrise(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_rising", offset, block)
 
     /** Runs [block] at sunset every day. A negative [offset] runs before sunset. */
-    public fun atSunset(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_setting", offset, block)
+    public fun atSunset(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_setting", offset, block)
 
     /** Runs [block] at civil dawn every day, shifted by [offset]. */
-    public fun atDawn(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_dawn", offset, block)
+    public fun atDawn(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_dawn", offset, block)
 
     /** Runs [block] at civil dusk every day, shifted by [offset]. */
-    public fun atDusk(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_dusk", offset, block)
+    public fun atDusk(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_dusk", offset, block)
 
     /** Runs [block] when the sun is highest, shifted by [offset]. Not 12:00 on the clock. */
-    public fun atSolarNoon(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_noon", offset, block)
+    public fun atSolarNoon(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_noon", offset, block)
 
     /** Runs [block] when the sun is lowest, shifted by [offset]. Not 00:00 on the clock. */
-    public fun atSolarMidnight(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job =
-        solar("next_midnight", offset, block)
+    public fun atSolarMidnight(offset: Duration = Duration.ZERO, block: suspend () -> Unit): Job = solar("next_midnight", offset, block)
 
     private fun nextOccurrence(time: LocalTime): Instant {
         val now = clock.now().toJavaInstant()
@@ -211,8 +204,7 @@ public class Scheduler internal constructor(
         }
     }
 
-    private fun nextSolarEvent(attribute: String): Instant? =
-        states.current("sun.sun")?.attributes?.string(attribute)?.let(Instant::parseOrNull)
+    private fun nextSolarEvent(attribute: String): Instant? = states.current("sun.sun")?.attributes?.string(attribute)?.let(Instant::parseOrNull)
 
     private suspend fun runGuarded(label: String, block: suspend () -> Unit) {
         try {
