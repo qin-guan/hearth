@@ -41,35 +41,32 @@ public fun interface ConfigSource<out C : Any> {
          * A YAML or JSON file (chosen by the `.json` extension). Without a [path], the
          * first of `apps/<app name>.yaml`, `.yml` and `.json` that exists.
          */
-        public inline fun <reified C : Any> file(path: String? = null): ConfigSource<C> =
-            file(serializer<C>(), path)
+        public inline fun <reified C : Any> file(path: String? = null): ConfigSource<C> = file(serializer<C>(), path)
 
         /** Like the reified [file], with an explicit [deserializer]. */
-        public fun <C : Any> file(deserializer: DeserializationStrategy<C>, path: String? = null): ConfigSource<C> =
-            ConfigSource { context ->
-                val file = if (path != null) context.directory.resolve(path) else defaultFile(context)
-                val text = try {
-                    file.readText()
-                } catch (e: IOException) {
-                    throw ConfigException(
-                        "Cannot read config of app '${context.appName}' from ${file.toAbsolutePath()}: $e", e,
-                    )
-                }
-                decode(deserializer, text, file.extension.equals("json", ignoreCase = true), context, "$file")
+        public fun <C : Any> file(deserializer: DeserializationStrategy<C>, path: String? = null): ConfigSource<C> = ConfigSource { context ->
+            val file = if (path != null) context.directory.resolve(path) else defaultFile(context)
+            val text = try {
+                file.readText()
+            } catch (e: IOException) {
+                throw ConfigException(
+                    "Cannot read config of app '${context.appName}' from ${file.toAbsolutePath()}: $e",
+                    e,
+                )
             }
+            decode(deserializer, text, file.extension.equals("json", ignoreCase = true), context, "$file")
+        }
 
         /** YAML or JSON held in the environment variable [variable]. */
-        public inline fun <reified C : Any> env(variable: String): ConfigSource<C> =
-            env(serializer<C>(), variable)
+        public inline fun <reified C : Any> env(variable: String): ConfigSource<C> = env(serializer<C>(), variable)
 
         /** Like the reified [env], with an explicit [deserializer]. */
-        public fun <C : Any> env(deserializer: DeserializationStrategy<C>, variable: String): ConfigSource<C> =
-            ConfigSource { context ->
-                val text = context.getenv(variable) ?: throw ConfigException(
-                    "Cannot load config of app '${context.appName}': environment variable $variable is not set",
-                )
-                decode(deserializer, text, json = false, context, "environment variable $variable")
-            }
+        public fun <C : Any> env(deserializer: DeserializationStrategy<C>, variable: String): ConfigSource<C> = ConfigSource { context ->
+            val text = context.getenv(variable) ?: throw ConfigException(
+                "Cannot load config of app '${context.appName}': environment variable $variable is not set",
+            )
+            decode(deserializer, text, json = false, context, "environment variable $variable")
+        }
 
         /** A configuration already at hand, e.g. in tests. */
         public fun <C : Any> value(value: C): ConfigSource<C> = ConfigSource { value }

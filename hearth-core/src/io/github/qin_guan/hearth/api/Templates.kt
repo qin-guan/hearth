@@ -53,10 +53,9 @@ public suspend fun Hearth.renderTemplate(
  * subscribing is logged and skipped, since the template may recover; an invalid
  * template makes the flow throw [HaCommandException].
  */
-public fun Hearth.templateFlow(template: String, variables: JsonObject? = null): Flow<String> =
-    renderEvents(template, variables, timeout = null).mapNotNull { event ->
-        event.renderedOrNull { log.warn("Template failed to render: {}", it) }
-    }
+public fun Hearth.templateFlow(template: String, variables: JsonObject? = null): Flow<String> = renderEvents(template, variables, timeout = null).mapNotNull { event ->
+    event.renderedOrNull { log.warn("Template failed to render: {}", it) }
+}
 
 /** @see Hearth.renderTemplate */
 public suspend fun HearthApp.renderTemplate(
@@ -66,17 +65,18 @@ public suspend fun HearthApp.renderTemplate(
 ): String = hearth.renderTemplate(template, variables, timeout)
 
 /** @see Hearth.templateFlow */
-public fun HearthApp.templateFlow(template: String, variables: JsonObject? = null): Flow<String> =
-    hearth.templateFlow(template, variables)
+public fun HearthApp.templateFlow(template: String, variables: JsonObject? = null): Flow<String> = hearth.templateFlow(template, variables)
 
-private fun Hearth.renderEvents(template: String, variables: JsonObject?, timeout: Duration?): Flow<JsonObject> =
-    connection.subscribe("render_template", buildJsonObject {
+private fun Hearth.renderEvents(template: String, variables: JsonObject?, timeout: Duration?): Flow<JsonObject> = connection.subscribe(
+    "render_template",
+    buildJsonObject {
         put("template", template)
         // Without this Home Assistant stays silent about render errors.
         put("report_errors", true)
         if (variables != null) put("variables", variables)
         if (timeout != null) put("timeout", timeout.toDouble(DurationUnit.SECONDS))
-    })
+    },
+)
 
 /** The result carried by a `render_template` event; errors go to [onError], warnings are logged. */
 private inline fun JsonObject.renderedOrNull(onError: (String) -> Unit): String? {

@@ -40,10 +40,16 @@ private class HelperTransport(
 
     override suspend fun command(type: String, payload: JsonObject): JsonElement = when (type) {
         "input_boolean/list" -> buildJsonArray {
-            helperIds.forEach { id -> addJsonObject { put("id", id); put("name", id) } }
+            helperIds.forEach { id ->
+                addJsonObject {
+                    put("id", id)
+                    put("name", id)
+                }
+            }
         }
 
         "input_boolean/delete" -> JsonNull.also { deleted += payload }
+
         else -> fake.command(type, payload)
     }
 }
@@ -242,11 +248,17 @@ class AppModelTest {
         assertEquals(listOf("hearth_old"), deletedHelpers { cleanupOrphanToggles = true })
         assertEquals(
             listOf("dev_hearth_old"),
-            deletedHelpers { cleanupOrphanToggles = true; environment = "dev" },
+            deletedHelpers {
+                cleanupOrphanToggles = true
+                environment = "dev"
+            },
         )
         assertEquals(
             emptyList(),
-            deletedHelpers { cleanupOrphanToggles = true; manageAppToggles = false },
+            deletedHelpers {
+                cleanupOrphanToggles = true
+                manageAppToggles = false
+            },
         )
     }
 

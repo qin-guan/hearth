@@ -36,7 +36,11 @@ class TtsQueueTest {
     fun `tts speak targets the engine and names the player`() = runTest {
         withHearth(fake) { hearth ->
             TtsQueue(hearth, backgroundScope).speak(
-                PLAYER, "hi", piper, language = "en", cache = false,
+                PLAYER,
+                "hi",
+                piper,
+                language = "en",
+                cache = false,
                 options = buildJsonObject { put("voice", "amy") },
             )
             runCurrent()

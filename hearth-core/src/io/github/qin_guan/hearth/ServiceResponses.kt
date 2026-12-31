@@ -46,5 +46,4 @@ public suspend inline fun <reified T> HearthApp.callServiceForResponseAs(
 ): T = hearth.callServiceForResponseAs<T>(domain, service, data, target)
 
 @PublishedApi
-internal fun <T> decodeResponse(deserializer: DeserializationStrategy<T>, response: JsonElement): T =
-    LenientJson.decodeFromJsonElement(deserializer, response)
+internal fun <T> decodeResponse(deserializer: DeserializationStrategy<T>, response: JsonElement): T = LenientJson.decodeFromJsonElement(deserializer, response)

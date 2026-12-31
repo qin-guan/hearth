@@ -79,10 +79,13 @@ class HaRegistryTest {
         results[command] = Json.parseToJsonElement(text)
     }
 
-    private fun changed(registry: String) = fake.emit("subscribe_events", buildJsonObject {
-        put("event_type", "${registry}_registry_updated")
-        put("data", buildJsonObject { put("action", "update") })
-    })
+    private fun changed(registry: String) = fake.emit(
+        "subscribe_events",
+        buildJsonObject {
+            put("event_type", "${registry}_registry_updated")
+            put("data", buildJsonObject { put("action", "update") })
+        },
+    )
 
     @Test
     fun `registries are decoded before apps start`() = runTest {

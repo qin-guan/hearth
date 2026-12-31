@@ -62,8 +62,7 @@ class FakeHaTransport : HaTransport {
 
     fun subscriptionCount(type: String): Int = subscriptions.count { it.type == type }
 
-    fun subscriptionPayloads(type: String): List<JsonObject> =
-        subscriptions.filter { it.type == type }.map { it.payload }
+    fun subscriptionPayloads(type: String): List<JsonObject> = subscriptions.filter { it.type == type }.map { it.payload }
 
     fun commandCount(type: String): Int = commands.count { it.first == type }
 
@@ -136,12 +135,14 @@ class FakeHaTransport : HaTransport {
 }
 
 fun stateChangedEvent(entityId: String, old: EntityState?, new: EntityState?): JsonObject = buildJsonObject {
-    fun encode(state: EntityState?) =
-        state?.let { HaJson.encodeToJsonElement(EntityState.serializer(), it) } ?: JsonNull
+    fun encode(state: EntityState?) = state?.let { HaJson.encodeToJsonElement(EntityState.serializer(), it) } ?: JsonNull
     put("event_type", "state_changed")
-    put("data", buildJsonObject {
-        put("entity_id", entityId)
-        put("old_state", encode(old))
-        put("new_state", encode(new))
-    })
+    put(
+        "data",
+        buildJsonObject {
+            put("entity_id", entityId)
+            put("old_state", encode(old))
+            put("new_state", encode(new))
+        },
+    )
 }

@@ -82,13 +82,21 @@ private fun parseField(name: String, field: JsonObject): Field {
     val options = selector?.value as? JsonObject ?: JsonObject(emptyMap())
     val kind = when (selector?.key) {
         "number" -> if (options.isFractional()) ValueKind.Decimal else ValueKind.Integer
+
         "color_temp" -> ValueKind.Integer
+
         "boolean" -> ValueKind.Bool
+
         "constant" -> if ((options["value"] as? JsonPrimitive)?.booleanOrNull != null) ValueKind.Bool else ValueKind.Text
+
         "date" -> ValueKind.Date
+
         "time" -> ValueKind.Time
+
         "datetime" -> ValueKind.DateTime
+
         "color_rgb" -> ValueKind.RgbColor
+
         "text", "select", "entity", "device", "area", "floor", "label", "theme", "icon", "template",
         "addon", "config_entry", "conversation_agent", "attribute", "state", "language", "country",
         -> ValueKind.Text

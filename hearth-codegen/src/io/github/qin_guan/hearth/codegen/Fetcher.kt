@@ -45,20 +45,18 @@ internal class RawSnapshot(val states: String, val services: String) {
 internal class SnapshotException(message: String) : Exception(message)
 
 /** Fetches states and services from a live instance through the REST API. */
-internal suspend fun fetchSnapshot(baseUrl: String, token: String): RawSnapshot =
-    HttpClient(CIO).use { client ->
-        suspend fun fetch(path: String): String {
-            val url = "${baseUrl.trimEnd('/')}$path"
-            val response = client.get(url) { bearerAuth(token) }
-            if (!response.status.isSuccess()) throw SnapshotException("GET $url returned ${response.status}")
-            return response.bodyAsText()
-        }
-        RawSnapshot(fetch("/api/states"), fetch("/api/services"))
+internal suspend fun fetchSnapshot(baseUrl: String, token: String): RawSnapshot = HttpClient(CIO).use { client ->
+    suspend fun fetch(path: String): String {
+        val url = "${baseUrl.trimEnd('/')}$path"
+        val response = client.get(url) { bearerAuth(token) }
+        if (!response.status.isSuccess()) throw SnapshotException("GET $url returned ${response.status}")
+        return response.bodyAsText()
     }
+    RawSnapshot(fetch("/api/states"), fetch("/api/services"))
+}
 
 /** Offline mode: reads saved responses of `/api/states` and `/api/services`. */
-internal fun readSnapshot(statesFile: File, servicesFile: File): RawSnapshot =
-    RawSnapshot(statesFile.readText(), servicesFile.readText())
+internal fun readSnapshot(statesFile: File, servicesFile: File): RawSnapshot = RawSnapshot(statesFile.readText(), servicesFile.readText())
 
 /**
  * Parses both responses. Services may be in the REST shape (a list of `{domain, services}`)
@@ -76,11 +74,13 @@ internal fun parseSnapshot(raw: RawSnapshot): InstanceSnapshot {
     }
     val byDomain: Map<String, JsonElement> = when (val services = parseJson(raw.services, "services")) {
         is JsonObject -> services
+
         is JsonArray -> services.associate { element ->
             val domain = element.asObject("a service domain")
             val name = domain.string("domain") ?: throw SnapshotException("A service domain has no name")
             name to (domain["services"] ?: JsonObject(emptyMap()))
         }
+
         else -> throw SnapshotException("services is neither a JSON array nor an object")
     }
     return InstanceSnapshot(
@@ -97,8 +97,6 @@ private fun parseJson(text: String, source: String): JsonElement = try {
     throw SnapshotException("$source is not valid JSON: ${e.message}")
 }
 
-private fun JsonElement.asObject(what: String): JsonObject =
-    this as? JsonObject ?: throw SnapshotException("Unexpected data shape: $what is not an object")
+private fun JsonElement.asObject(what: String): JsonObject = this as? JsonObject ?: throw SnapshotException("Unexpected data shape: $what is not an object")
 
-internal fun JsonObject.string(key: String): String? =
-    (get(key) as? JsonPrimitive)?.contentOrNull
+internal fun JsonObject.string(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull

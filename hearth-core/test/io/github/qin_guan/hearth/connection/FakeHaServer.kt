@@ -53,10 +53,14 @@ class FakeHaServer(
         send(Frame.Text("""{"type":"auth_required"}"""))
         val auth = readJson() ?: return
         if (auth["access_token"]?.jsonPrimitive?.content != token) {
-            send(Frame.Text(buildJsonObject {
-                put("type", "auth_invalid")
-                put("message", "Invalid access token")
-            }.toString()))
+            send(
+                Frame.Text(
+                    buildJsonObject {
+                        put("type", "auth_invalid")
+                        put("message", "Invalid access token")
+                    }.toString(),
+                ),
+            )
             close()
             return
         }

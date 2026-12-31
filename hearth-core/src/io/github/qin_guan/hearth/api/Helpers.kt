@@ -47,10 +47,9 @@ public enum class NumberMode(internal val wireName: String) { Box("box"), Slider
 public enum class TextMode(internal val wireName: String) { Text("text"), Password("password") }
 
 /** Creates an `input_boolean` helper: an on/off toggle. */
-public suspend fun Hearth.createInputBoolean(name: String, icon: String? = null, initial: Boolean? = null): Helper =
-    createHelper(HelperType.InputBoolean, name, icon) {
-        if (initial != null) put("initial", initial)
-    }
+public suspend fun Hearth.createInputBoolean(name: String, icon: String? = null, initial: Boolean? = null): Helper = createHelper(HelperType.InputBoolean, name, icon) {
+    if (initial != null) put("initial", initial)
+}
 
 /** Creates an `input_number` helper: a number between [min] and [max]. */
 public suspend fun Hearth.createInputNumber(
@@ -100,8 +99,7 @@ public suspend fun Hearth.createInputSelect(
 }
 
 /** Creates an `input_button` helper: a push button. */
-public suspend fun Hearth.createInputButton(name: String, icon: String? = null): Helper =
-    createHelper(HelperType.InputButton, name, icon) {}
+public suspend fun Hearth.createInputButton(name: String, icon: String? = null): Helper = createHelper(HelperType.InputButton, name, icon) {}
 
 /** The stored helpers of [type]. Helpers defined in YAML are not included. */
 public suspend fun Hearth.helpers(type: HelperType): List<Helper> {
@@ -150,8 +148,7 @@ private fun toHelper(type: HelperType, element: JsonElement, command: String): H
 }
 
 /** @see Hearth.createInputBoolean */
-public suspend fun HearthApp.createInputBoolean(name: String, icon: String? = null, initial: Boolean? = null): Helper =
-    hearth.createInputBoolean(name, icon, initial)
+public suspend fun HearthApp.createInputBoolean(name: String, icon: String? = null, initial: Boolean? = null): Helper = hearth.createInputBoolean(name, icon, initial)
 
 /** @see Hearth.createInputNumber */
 public suspend fun HearthApp.createInputNumber(
@@ -163,8 +160,7 @@ public suspend fun HearthApp.createInputNumber(
     unitOfMeasurement: String? = null,
     mode: NumberMode? = null,
     icon: String? = null,
-): Helper =
-    hearth.createInputNumber(name, min, max, step, initial, unitOfMeasurement, mode, icon)
+): Helper = hearth.createInputNumber(name, min, max, step, initial, unitOfMeasurement, mode, icon)
 
 /** @see Hearth.createInputText */
 public suspend fun HearthApp.createInputText(
@@ -175,8 +171,7 @@ public suspend fun HearthApp.createInputText(
     pattern: String? = null,
     mode: TextMode? = null,
     icon: String? = null,
-): Helper =
-    hearth.createInputText(name, minLength, maxLength, initial, pattern, mode, icon)
+): Helper = hearth.createInputText(name, minLength, maxLength, initial, pattern, mode, icon)
 
 /** @see Hearth.createInputSelect */
 public suspend fun HearthApp.createInputSelect(
@@ -184,20 +179,16 @@ public suspend fun HearthApp.createInputSelect(
     options: List<String>,
     initial: String? = null,
     icon: String? = null,
-): Helper =
-    hearth.createInputSelect(name, options, initial, icon)
+): Helper = hearth.createInputSelect(name, options, initial, icon)
 
 /** @see Hearth.createInputButton */
-public suspend fun HearthApp.createInputButton(name: String, icon: String? = null): Helper =
-    hearth.createInputButton(name, icon)
+public suspend fun HearthApp.createInputButton(name: String, icon: String? = null): Helper = hearth.createInputButton(name, icon)
 
 /** @see Hearth.helpers */
-public suspend fun HearthApp.helpers(type: HelperType): List<Helper> =
-    hearth.helpers(type)
+public suspend fun HearthApp.helpers(type: HelperType): List<Helper> = hearth.helpers(type)
 
 /** @see Hearth.updateHelper */
-public suspend fun HearthApp.updateHelper(type: HelperType, id: String, config: JsonObject): Helper =
-    hearth.updateHelper(type, id, config)
+public suspend fun HearthApp.updateHelper(type: HelperType, id: String, config: JsonObject): Helper = hearth.updateHelper(type, id, config)
 
 /** @see Hearth.deleteHelper */
 public suspend fun HearthApp.deleteHelper(type: HelperType, id: String): Unit = hearth.deleteHelper(type, id)

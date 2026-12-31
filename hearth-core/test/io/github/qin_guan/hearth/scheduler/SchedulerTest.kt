@@ -77,9 +77,13 @@ class SchedulerTest {
 
     @Test
     fun `sunset runs with its offset and then waits for the next event`() = runTest {
-        fun sun(setting: String) = fake.setState("sun.sun", "above_horizon", buildJsonObject {
-            put("next_setting", setting)
-        })
+        fun sun(setting: String) = fake.setState(
+            "sun.sun",
+            "above_horizon",
+            buildJsonObject {
+                put("next_setting", setting)
+            },
+        )
         sun("2026-03-01T18:00:00.000123+00:00")
         val runs = mutableListOf<Instant>()
         withHearth(fake, configure = {

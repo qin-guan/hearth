@@ -215,10 +215,13 @@ public class Hearth internal constructor(
 
     /** Fires a custom event on the Home Assistant event bus. */
     public suspend fun fireEvent(eventType: String, data: JsonObject = EmptyJsonObject) {
-        connection.command("fire_event", buildJsonObject {
-            put("event_type", eventType)
-            if (data.isNotEmpty()) put("event_data", data)
-        })
+        connection.command(
+            "fire_event",
+            buildJsonObject {
+                put("event_type", eventType)
+                if (data.isNotEmpty()) put("event_data", data)
+            },
+        )
     }
 
     /**
@@ -227,10 +230,12 @@ public class Hearth internal constructor(
      *
      * @see io.github.qin_guan.hearth.event.dataAs
      */
-    public fun events(eventType: String? = null): Flow<Event> =
-        connection.subscribe("subscribe_events", buildJsonObject {
+    public fun events(eventType: String? = null): Flow<Event> = connection.subscribe(
+        "subscribe_events",
+        buildJsonObject {
             if (eventType != null) put("event_type", eventType)
-        }).decodeEvents()
+        },
+    ).decodeEvents()
 
     /**
      * Firings of a native Home Assistant trigger (`subscribe_trigger`). Debounce, `for:`
@@ -244,8 +249,7 @@ public class Hearth internal constructor(
     /** Like [onTrigger], firing when any of [triggers] matches. */
     public fun onTrigger(triggers: JsonArray): Flow<TriggerFiring> = subscribeTrigger(triggers)
 
-    private fun subscribeTrigger(trigger: JsonElement): Flow<TriggerFiring> =
-        connection.subscribe("subscribe_trigger", triggerPayload(trigger)).decodeTriggerFirings()
+    private fun subscribeTrigger(trigger: JsonElement): Flow<TriggerFiring> = connection.subscribe("subscribe_trigger", triggerPayload(trigger)).decodeTriggerFirings()
 
     private companion object {
         val log = LoggerFactory.getLogger(Hearth::class.java)

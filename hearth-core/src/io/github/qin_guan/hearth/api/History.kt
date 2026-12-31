@@ -46,14 +46,17 @@ public suspend fun Hearth.history(
 ): Map<String, List<EntityState>> {
     if (entityIds.isEmpty()) return emptyMap()
     val command = "history/history_during_period"
-    val result = connection.command(command, buildJsonObject {
-        put("start_time", start.toString())
-        if (end != null) put("end_time", end.toString())
-        put("entity_ids", JsonArray(entityIds.map(::JsonPrimitive)))
-        put("include_start_time_state", includeStartTimeState)
-        put("significant_changes_only", significantChangesOnly)
-        put("no_attributes", !includeAttributes)
-    }) as? JsonObject ?: throw unexpectedResult(command)
+    val result = connection.command(
+        command,
+        buildJsonObject {
+            put("start_time", start.toString())
+            if (end != null) put("end_time", end.toString())
+            put("entity_ids", JsonArray(entityIds.map(::JsonPrimitive)))
+            put("include_start_time_state", includeStartTimeState)
+            put("significant_changes_only", significantChangesOnly)
+            put("no_attributes", !includeAttributes)
+        },
+    ) as? JsonObject ?: throw unexpectedResult(command)
 
     return result.mapValues { (entityId, states) ->
         (states as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.toState(entityId) }
@@ -61,8 +64,7 @@ public suspend fun Hearth.history(
 }
 
 /** Recorded states of this entity. @see Hearth.history */
-public suspend fun Entity.history(start: Instant, end: Instant? = null): List<EntityState> =
-    hearth.history(listOf(entityId), start, end)[entityId].orEmpty()
+public suspend fun Entity.history(start: Instant, end: Instant? = null): List<EntityState> = hearth.history(listOf(entityId), start, end)[entityId].orEmpty()
 
 /** @see Hearth.history */
 public suspend fun HearthApp.history(
@@ -72,8 +74,7 @@ public suspend fun HearthApp.history(
     includeStartTimeState: Boolean = true,
     significantChangesOnly: Boolean = true,
     includeAttributes: Boolean = true,
-): Map<String, List<EntityState>> =
-    hearth.history(entityIds, start, end, includeStartTimeState, significantChangesOnly, includeAttributes)
+): Map<String, List<EntityState>> = hearth.history(entityIds, start, end, includeStartTimeState, significantChangesOnly, includeAttributes)
 
 /** Logbook entries between [start] and [end] (default: now), optionally only for [entityIds]. */
 public suspend fun Hearth.logbook(
@@ -82,11 +83,14 @@ public suspend fun Hearth.logbook(
     entityIds: Collection<String> = emptyList(),
 ): List<LogbookEntry> {
     val command = "logbook/get_events"
-    val result = connection.command(command, buildJsonObject {
-        put("start_time", start.toString())
-        if (end != null) put("end_time", end.toString())
-        if (entityIds.isNotEmpty()) put("entity_ids", JsonArray(entityIds.map(::JsonPrimitive)))
-    }) as? JsonArray ?: throw unexpectedResult(command)
+    val result = connection.command(
+        command,
+        buildJsonObject {
+            put("start_time", start.toString())
+            if (end != null) put("end_time", end.toString())
+            if (entityIds.isNotEmpty()) put("entity_ids", JsonArray(entityIds.map(::JsonPrimitive)))
+        },
+    ) as? JsonArray ?: throw unexpectedResult(command)
 
     return result.mapNotNull { element ->
         val entry = element as? JsonObject ?: return@mapNotNull null

@@ -65,10 +65,13 @@ class AppLifecycleTest {
                 }
             }
         }) {
-            fun ping(n: String) = fake.emit("subscribe_events", buildJsonObject {
-                put("event_type", "ping")
-                put("data", buildJsonObject { put("n", n) })
-            })
+            fun ping(n: String) = fake.emit(
+                "subscribe_events",
+                buildJsonObject {
+                    put("event_type", "ping")
+                    put("data", buildJsonObject { put("n", n) })
+                },
+            )
             // The state store holds one subscription, the app a second one.
             assertEquals(2, fake.subscriptionCount)
 

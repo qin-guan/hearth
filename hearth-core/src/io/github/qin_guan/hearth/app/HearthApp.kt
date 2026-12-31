@@ -65,8 +65,7 @@ public class HearthApp internal constructor(
     ): Unit = hearth.callService(domain, service, data, target)
 
     /** @see Hearth.fireEvent */
-    public suspend fun fireEvent(eventType: String, data: JsonObject = EmptyJsonObject): Unit =
-        hearth.fireEvent(eventType, data)
+    public suspend fun fireEvent(eventType: String, data: JsonObject = EmptyJsonObject): Unit = hearth.fireEvent(eventType, data)
 
     /** @see Hearth.events */
     public fun events(eventType: String? = null): Flow<Event> = hearth.events(eventType)
@@ -79,10 +78,14 @@ public class HearthApp internal constructor(
 
     /** Sends a message through the `notify.notify` service. */
     public suspend fun notify(message: String, title: String? = null) {
-        callService("notify", "notify", buildJsonObject {
-            put("message", message)
-            putIfNotNull("title", title)
-        })
+        callService(
+            "notify",
+            "notify",
+            buildJsonObject {
+                put("message", message)
+                putIfNotNull("title", title)
+            },
+        )
     }
 
     private val stopHooks = mutableListOf<suspend () -> Unit>()

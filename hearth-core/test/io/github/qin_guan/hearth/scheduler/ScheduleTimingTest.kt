@@ -134,10 +134,13 @@ class ScheduleTimingTest {
         schedules(schedule = { assertFailsWith<IllegalArgumentException> { schedule.cron("nope") {} } }) {}
     }
 
-    private fun sun(vararg events: Pair<String, String>) =
-        fake.setState("sun.sun", "above_horizon", buildJsonObject {
+    private fun sun(vararg events: Pair<String, String>) = fake.setState(
+        "sun.sun",
+        "above_horizon",
+        buildJsonObject {
             events.forEach { (attribute, time) -> put(attribute, time) }
-        })
+        },
+    )
 
     @Test
     fun `dawn, dusk, solar noon and solar midnight follow their attributes`() = runTest {

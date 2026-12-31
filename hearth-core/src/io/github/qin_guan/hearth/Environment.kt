@@ -15,8 +15,7 @@ package io.github.qin_guan.hearth
  * @param environment the variables to read; defaults to the process environment.
  */
 public fun HearthBuilder.fromEnvironment(environment: Map<String, String> = System.getenv()) {
-    fun read(vararg names: String): String? =
-        names.firstNotNullOfOrNull { name -> environment[name]?.takeIf { it.isNotBlank() } }
+    fun read(vararg names: String): String? = names.firstNotNullOfOrNull { name -> environment[name]?.takeIf { it.isNotBlank() } }
 
     val supervisorToken = read("SUPERVISOR_TOKEN")
     if (supervisorToken != null) {

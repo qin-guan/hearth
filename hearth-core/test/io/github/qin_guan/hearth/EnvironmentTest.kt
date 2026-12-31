@@ -6,8 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class EnvironmentTest {
-    private fun configure(vararg env: Pair<String, String>): HearthBuilder =
-        HearthBuilder().apply { fromEnvironment(mapOf(*env)) }
+    private fun configure(vararg env: Pair<String, String>): HearthBuilder = HearthBuilder().apply { fromEnvironment(mapOf(*env)) }
 
     private fun HearthBuilder.websocketUrl() = HearthConfig(url, token, websocketPath, insecureTls).websocketUrl
 

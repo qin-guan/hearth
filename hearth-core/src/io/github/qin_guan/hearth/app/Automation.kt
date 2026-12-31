@@ -25,12 +25,10 @@ public fun interface Automation {
 public suspend fun HearthApp.install(automation: Automation): Unit = with(automation) { start() }
 
 /** An app as a value, for `val motionLights = automation("motion-lights") { ... }`. */
-public fun automation(name: String, block: suspend HearthApp.() -> Unit): AppDefinition =
-    AppDefinition(name, block)
+public fun automation(name: String, block: suspend HearthApp.() -> Unit): AppDefinition = AppDefinition(name, block)
 
 /** A class-based app as a value. */
-public fun automation(name: String, automation: Automation): AppDefinition =
-    AppDefinition(name) { install(automation) }
+public fun automation(name: String, automation: Automation): AppDefinition = AppDefinition(name) { install(automation) }
 
 /** An app with typed configuration as a value; the configuration is read on every start. */
 public fun <C : Any> automation(

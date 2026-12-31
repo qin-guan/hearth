@@ -200,12 +200,17 @@ internal class HaConnection(
         for (frame in incoming) {
             val message = (frame as? Frame.Text)?.toJson() ?: continue
             when (message.string("type")) {
-                "auth_required" -> send(Frame.Text(buildJsonObject {
-                    put("type", "auth")
-                    put("access_token", config.token)
-                }.toString()))
+                "auth_required" -> send(
+                    Frame.Text(
+                        buildJsonObject {
+                            put("type", "auth")
+                            put("access_token", config.token)
+                        }.toString(),
+                    ),
+                )
 
                 "auth_ok" -> return
+
                 "auth_invalid" -> throw HaAuthenticationException(message.string("message") ?: "Invalid access token")
             }
         }
@@ -224,6 +229,7 @@ internal class HaConnection(
         val id = message.string("id")?.toLongOrNull() ?: return
         when (val type = message.string("type")) {
             "result", "pong" -> pending.remove(id)?.complete(message)
+
             "event" -> {
                 val subscription = subscriptionsByWireId[id] ?: return
                 val event = message.obj("event") ?: return

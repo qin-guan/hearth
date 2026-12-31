@@ -35,8 +35,7 @@ public data class RegistrySnapshot(
     public fun floorOf(entityId: String): Floor? = areaOf(entityId)?.floorId?.let(::floor)
 
     /** Labels attached to the entity itself (not those of its device or area). */
-    public fun labelsOf(entityId: String): List<Label> =
-        entities[entityId]?.labels.orEmpty().mapNotNull(::label)
+    public fun labelsOf(entityId: String): List<Label> = entities[entityId]?.labels.orEmpty().mapNotNull(::label)
 
     /** Entities assigned to the area, directly or through their device. */
     public fun entitiesInArea(areaId: String): List<String> = entityIdsByArea[areaId].orEmpty()
@@ -44,16 +43,13 @@ public data class RegistrySnapshot(
     public fun entitiesOnDevice(deviceId: String): List<String> = entityIdsByDevice[deviceId].orEmpty()
 
     /** Entities that carry the label themselves. */
-    public fun entitiesWithLabel(labelId: String): List<String> =
-        enabled.filter { labelId in it.labels }.map { it.entityId }
+    public fun entitiesWithLabel(labelId: String): List<String> = enabled.filter { labelId in it.labels }.map { it.entityId }
 
     public fun areasOnFloor(floorId: String): List<Area> = areas.values.filter { it.floorId == floorId }
 
     public fun devicesInArea(areaId: String): List<Device> = devices.values.filter { it.areaId == areaId }
 
-    public fun entitiesOnFloor(floorId: String): List<String> =
-        areasOnFloor(floorId).flatMap { entitiesInArea(it.id) }
+    public fun entitiesOnFloor(floorId: String): List<String> = areasOnFloor(floorId).flatMap { entitiesInArea(it.id) }
 
-    private fun effectiveAreaId(entry: EntityRegistration): String? =
-        entry.areaId ?: entry.deviceId?.let(::device)?.areaId
+    private fun effectiveAreaId(entry: EntityRegistration): String? = entry.areaId ?: entry.deviceId?.let(::device)?.areaId
 }

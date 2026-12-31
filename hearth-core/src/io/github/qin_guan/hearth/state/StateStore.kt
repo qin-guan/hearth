@@ -79,8 +79,7 @@ public class StateStore internal constructor(
      * Like [changes], preceded by a synthetic change with a null `old` for each entity
      * that currently has a state.
      */
-    internal fun changesWithCurrent(entityIds: Set<String>): Flow<StateChange> =
-        changesMatching(entityIds.toSet(), withCurrent = true)
+    internal fun changesWithCurrent(entityIds: Set<String>): Flow<StateChange> = changesMatching(entityIds.toSet(), withCurrent = true)
 
     /** Current state of [entityId], or null if unknown. */
     public fun current(entityId: String): EntityState? = states[entityId]?.value
@@ -203,8 +202,7 @@ public class StateStore internal constructor(
         }
     }
 
-    private fun holder(entityId: String): MutableStateFlow<EntityState?> =
-        states.computeIfAbsent(entityId) { MutableStateFlow(null) }
+    private fun holder(entityId: String): MutableStateFlow<EntityState?> = states.computeIfAbsent(entityId) { MutableStateFlow(null) }
 
     private fun decode(element: JsonElement): EntityState? = try {
         HaJson.decodeFromJsonElement(EntityState.serializer(), element)

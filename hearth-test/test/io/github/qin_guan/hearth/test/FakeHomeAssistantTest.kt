@@ -25,13 +25,12 @@ import kotlin.test.assertNull
 class FakeHomeAssistantTest {
     private val ha = FakeHomeAssistant()
 
-    private fun serviceCall(domain: String, service: String, entityId: String, returnResponse: Boolean = false) =
-        buildJsonObject {
-            put("domain", domain)
-            put("service", service)
-            putJsonObject("service_data") { put("entity_id", entityId) }
-            if (returnResponse) put("return_response", true)
-        }
+    private fun serviceCall(domain: String, service: String, entityId: String, returnResponse: Boolean = false) = buildJsonObject {
+        put("domain", domain)
+        put("service", service)
+        putJsonObject("service_data") { put("entity_id", entityId) }
+        if (returnResponse) put("return_response", true)
+    }
 
     @Test
     fun `unknown commands and subscriptions fail`() = runTest {

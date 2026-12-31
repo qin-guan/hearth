@@ -70,8 +70,7 @@ internal fun serviceFunctions(service: Service, functionNames: Names): List<Serv
             Parameter(parameterNames.claim(name), field)
         }
     val name = service.name.toCamelCase()
-    fun function(preferred: String, returnsResponse: Boolean) =
-        ServiceFunction(service, functionNames.claim(preferred), parameters, returnsResponse)
+    fun function(preferred: String, returnsResponse: Boolean) = ServiceFunction(service, functionNames.claim(preferred), parameters, returnsResponse)
     return when (service.response) {
         Response.None -> listOf(function(name, false))
         Response.Only -> listOf(function(name, true))
@@ -107,8 +106,7 @@ internal fun generateServices(
     return file.build()
 }
 
-internal fun servicesClass(packageName: String, domain: String): ClassName =
-    ClassName(packageName, domain.toPascalCase() + "Services")
+internal fun servicesClass(packageName: String, domain: String): ClassName = ClassName(packageName, domain.toPascalCase() + "Services")
 
 private fun hearthConstructor(): FunSpec = FunSpec.constructorBuilder().addParameter("hearth", Types.hearth).build()
 
@@ -166,7 +164,9 @@ private fun putStatement(parameter: Parameter): CodeBlock {
 
 private fun element(kind: ValueKind, value: CodeBlock): CodeBlock = when (kind) {
     ValueKind.Json -> value
+
     ValueKind.RgbColor -> CodeBlock.of("%T(%L.map { c -> %T(c) })", Types.jsonArray, value, Types.jsonPrimitive)
+
     ValueKind.Date, ValueKind.Time, ValueKind.DateTime ->
         CodeBlock.of("%T(%L)", Types.jsonPrimitive, formatted(kind, value))
 

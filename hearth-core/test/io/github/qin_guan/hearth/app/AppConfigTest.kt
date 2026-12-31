@@ -46,8 +46,7 @@ class AppConfigTest {
 
     private fun file(name: String, text: String) = directory.resolve(name).writeText(text)
 
-    private fun <C : Any> ConfigSource<C>.load(env: Map<String, String> = emptyMap()) =
-        load(ConfigContext("lamps", directory, env::get))
+    private fun <C : Any> ConfigSource<C>.load(env: Map<String, String> = emptyMap()) = load(ConfigContext("lamps", directory, env::get))
 
     @Test
     fun `YAML is read from the default path`() {

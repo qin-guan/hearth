@@ -53,6 +53,7 @@ internal fun generateAttributes(packageName: String, groups: List<EntityGroup>):
 
 private fun AttributeType.toTypeName(): TypeName = when (this) {
     AttributeType.Text -> Types.string
+
     AttributeType.Integer -> Types.long.copy(
         annotations = listOf(
             AnnotationSpec.builder(Types.serializable).addMember("with = %T::class", Types.roundingLong).build(),
@@ -60,8 +61,11 @@ private fun AttributeType.toTypeName(): TypeName = when (this) {
     )
 
     AttributeType.Decimal -> Types.double
+
     AttributeType.Bool -> Types.boolean
+
     AttributeType.Unknown, AttributeType.Json -> Types.jsonElement
+
     is AttributeType.ListOf -> Types.listOf(element.toTypeName())
 }
 

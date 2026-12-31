@@ -22,10 +22,9 @@ private val log = LoggerFactory.getLogger("io.github.qin_guan.hearth.flow.Subscr
  * Collection has started by the time this returns, so nothing emitted afterwards is
  * missed by a directly collected source. A failure of the flow itself is not caught.
  */
-public fun <T> Flow<T>.subscribe(scope: CoroutineScope, action: suspend (T) -> Unit): Job =
-    scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        collect { value -> runIsolated(value, action) }
-    }
+public fun <T> Flow<T>.subscribe(scope: CoroutineScope, action: suspend (T) -> Unit): Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+    collect { value -> runIsolated(value, action) }
+}
 
 /**
  * Like [subscribe], running up to [maxConcurrency] actions at once, so a slow one does
