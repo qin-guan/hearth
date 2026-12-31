@@ -1,0 +1,15 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+# The published namespace includes qin_guan.
+ktlint_standard_package-name = disabled
+
+[StateStore.kt]
+ktlint_standard_backing-property-naming = disabled
+
+[{Cron.kt,Generator.kt}]
+ktlint_standard_filename = disabled
+
+[SubscribeTest.kt]
+ktlint_standard_no-wildcard-imports = disabled

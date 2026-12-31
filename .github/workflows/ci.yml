@@ -16,5 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check Kotlin formatting
+        run: ./ktlint
+
       - run: ./kotlin build
       - run: ./kotlin test
