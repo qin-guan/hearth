@@ -1,11 +1,12 @@
 package io.github.qin_guan.hearth.codegen
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.request.bearerAuth
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.isSuccess
+import feign.Feign
+import feign.RequestLine
+import feign.Response
+import feign.Retryer
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -13,7 +14,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.io.File
 
 /** One entity as it was when the snapshot was taken. */
 internal data class EntitySnapshot(val entityId: String, val state: String, val attributes: JsonObject) {
@@ -44,17 +44,31 @@ internal class RawSnapshot(val states: String, val services: String) {
 /** The instance data could not be obtained or understood. */
 internal class SnapshotException(message: String) : Exception(message)
 
+private interface SnapshotApi {
+    @RequestLine("GET /api/states")
+    fun states(): Response
+
+    @RequestLine("GET /api/services")
+    fun services(): Response
+}
+
 /** Fetches states and services from a live instance through the REST API. */
-internal suspend fun fetchSnapshot(baseUrl: String, token: String): RawSnapshot =
-    HttpClient(CIO).use { client ->
-        suspend fun fetch(path: String): String {
-            val url = "${baseUrl.trimEnd('/')}$path"
-            val response = client.get(url) { bearerAuth(token) }
-            if (!response.status.isSuccess()) throw SnapshotException("GET $url returned ${response.status}")
-            return response.bodyAsText()
+internal suspend fun fetchSnapshot(baseUrl: String, token: String): RawSnapshot {
+    val api = Feign.builder()
+        .retryer(Retryer.NEVER_RETRY)
+        .requestInterceptor { it.header("Authorization", "Bearer $token") }
+        .target(SnapshotApi::class.java, baseUrl.trimEnd('/'))
+
+    suspend fun fetch(call: () -> Response): String = runInterruptible(Dispatchers.IO) {
+        call().use {
+            if (it.status() !in 200..299) {
+                throw SnapshotException("GET ${it.request().url()} returned ${it.status()} ${it.reason()}")
+            }
+            it.body()?.asReader(it.charset())?.readText().orEmpty()
         }
-        RawSnapshot(fetch("/api/states"), fetch("/api/services"))
     }
+    return RawSnapshot(fetch(api::states), fetch(api::services))
+}
 
 /** Offline mode: reads saved responses of `/api/states` and `/api/services`. */
 internal fun readSnapshot(statesFile: File, servicesFile: File): RawSnapshot =
