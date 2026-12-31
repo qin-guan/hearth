@@ -7,6 +7,7 @@ apply:
   - //templates/publishing.module-template.yaml
 
 dependencies:
+  - io.github.openfeign:feign-core:13.6
   - $libs.kotlin.stdlib: exported
   - $libs.kotlinx.coroutines.core: exported
   - $kotlin.serialization.json: exported

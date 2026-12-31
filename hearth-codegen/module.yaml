@@ -6,11 +6,10 @@ apply:
   - //templates/common.module-template.yaml
 
 dependencies:
+  - io.github.openfeign:feign-core:13.6
   - $libs.kotlinpoet
   - $libs.kotlinx.coroutines.core
   - $kotlin.serialization.json
-  - $libs.ktor.client.core
-  - $libs.ktor.client.cio
   - $libs.slf4j.simple
 
 test-dependencies:
